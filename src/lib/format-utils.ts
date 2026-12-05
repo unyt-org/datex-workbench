@@ -8,6 +8,7 @@ export function formatValue(value: unknown) {
                 mode: new Tagged('Pretty', {
                     indent: 4,
                     indent_type: new Tagged('Spaces'),
+                    always_use_newlines: true,
                 }),
                 json_compat: false,
                 colorized: false,

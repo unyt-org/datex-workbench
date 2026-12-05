@@ -13,6 +13,7 @@ import Card from '@/components/ui/card/Card.vue';
 import CardContent from '@/components/ui/card/CardContent.vue';
 import CardHeader from '@/components/ui/card/CardHeader.vue';
 import CardTitle from '@/components/ui/card/CardTitle.vue';
+import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/shared-container';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -49,6 +50,12 @@ watch(
 function navigate(route: string | null) {
     if (route) router.push(route);
 }
+
+function isFunction(value: unknown): boolean {
+    if (value instanceof ReferencedSharedContainer || value instanceof OwnedSharedContainer) value = value.value;
+    return typeof value === 'function' && !!value.name;
+}
+
 </script>
 
 <template>
@@ -116,13 +123,27 @@ function navigate(route: string | null) {
                                     {{ item.key === 'inspector' ? ' ' : '' }}
                                     <span
                                         v-if="item.key === 'inspector'"
-                                        class="ml-2 rounded bg-foreground px-1.5 py-0.5 text-xs font-medium text-background"
+                                        class="ml-2 rounded bg-foreground/80 px-1.5 py-0.5 text-xs font-medium text-background"
                                         >debug</span
                                     >
                                 </CardTitle>
                             </CardHeader>
                             <CardContent class="min-w-0 overflow-x-auto px-4">
+                              <div v-if="(item.value instanceof Map)">
+                                <Card
+                                  class="mb-2 gap-2 py-4"
+                                  :class="{ 'border-dashed bg-card/50': item.key === 'inspector' }"
+                                >
+                                  <CardContent class="min-w-0 overflow-x-auto px-4">
+                                    <div v-for="[key, value] of item.value" :key="key">
+                                      <strong v-if="!isFunction(value)">{{ key }}:</strong>
+                                      <DatexSource :value="value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              </div>
                                 <DatexSource
+                                    v-else
                                     :value="item.value"
                                     class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
                                 />
