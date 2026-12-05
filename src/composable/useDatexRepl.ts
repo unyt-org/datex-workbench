@@ -61,6 +61,13 @@ function persistReplState(endpoint: Endpoint, state: ReplState) {
     );
 }
 
+function endpointIfNotLocal(endpoint: Endpoint): Endpoint | null {
+    if (endpoint.toString() === "@@local") {
+        return null;
+    }
+    return endpoint;
+}
+
 function tryLoadPersistedReplState(endpoint: Endpoint): ReplState | null {
     const key = `replState:${endpoint}`;
     const data = localStorage.getItem(key);
@@ -68,7 +75,7 @@ function tryLoadPersistedReplState(endpoint: Endpoint): ReplState | null {
     try {
         const parsed = JSON.parse(data);
         return {
-            repl: new Repl(Datex, endpoint),
+            repl: new Repl(Datex, endpointIfNotLocal(endpoint)),
             entries: parsed.entries ?? [],
             history: parsed.history ?? [],
             suggestions: [],
@@ -115,7 +122,7 @@ export function useDatexRepl(endpoint: MaybeRefOrGetter<Endpoint | null>) {
                     cachedReplStates.set(
                         ep,
                         persistedState ?? {
-                            repl: new Repl(Datex, ep),
+                            repl: new Repl(Datex, endpointIfNotLocal(ep)),
                             entries: [],
                             history: [],
                             suggestions: [],
