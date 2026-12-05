@@ -1,5 +1,5 @@
 <template>
-  <DatexSource :value="currentValue" />
+    <DatexSource :value="currentValue" />
 </template>
 
 <script setup lang="ts">

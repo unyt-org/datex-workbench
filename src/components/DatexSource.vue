@@ -1,5 +1,5 @@
 <template>
-  <pre class="[&>pre]:bg-transparent!" v-html="highlightDatexText(currentValue)"></pre>
+    <pre class="[&>pre]:bg-transparent!" v-html="highlightDatexText(currentValue)"></pre>
 </template>
 
 <script setup lang="ts">

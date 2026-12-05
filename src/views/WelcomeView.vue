@@ -34,17 +34,21 @@ const apiItems = shallowRef<ApiItem[]>([]);
 watch(
     () => activeEndpoint.value,
     async (endpoint) => {
-      if (endpoint) {
-        const publicEndpointEntries = await Datex.execute<Map<string, unknown>>(endpoint.toString() + "->entries()");
-        const publicEndpointKeyValues = publicEndpointEntries.entries().toArray();
-        apiItems.value = publicEndpointKeyValues
-          .map(([key, value]) => ({ key, value }))
-          .sort((a, b) => Number(a.key === 'inspector') - Number(b.key === 'inspector'));
-        selectedTab.value = endpoint.toString() === '@@local' || apiItems.value.length === 0 ? 'quick-actions' : 'api';
-
-      }
+        if (endpoint) {
+            const publicEndpointEntries = await Datex.execute<Map<string, unknown>>(
+                endpoint.toString() + '->entries()',
+            );
+            const publicEndpointKeyValues = publicEndpointEntries.entries().toArray();
+            apiItems.value = publicEndpointKeyValues
+                .map(([key, value]) => ({ key, value }))
+                .sort((a, b) => Number(a.key === 'inspector') - Number(b.key === 'inspector'));
+            selectedTab.value =
+                endpoint.toString() === '@@local' || apiItems.value.length === 0
+                    ? 'quick-actions'
+                    : 'api';
+        }
     },
-    { immediate: true }
+    { immediate: true },
 );
 
 function navigate(route: string | null) {
@@ -52,10 +56,10 @@ function navigate(route: string | null) {
 }
 
 function isFunction(value: unknown): boolean {
-    if (value instanceof ReferencedSharedContainer || value instanceof OwnedSharedContainer) value = value.value;
+    if (value instanceof ReferencedSharedContainer || value instanceof OwnedSharedContainer)
+        value = value.value;
     return typeof value === 'function' && !!value.name;
 }
-
 </script>
 
 <template>
@@ -129,19 +133,26 @@ function isFunction(value: unknown): boolean {
                                 </CardTitle>
                             </CardHeader>
                             <CardContent class="min-w-0 overflow-x-auto px-4">
-                              <div v-if="(item.value instanceof Map)">
-                                <Card
-                                  class="mb-2 gap-2 py-4"
-                                  :class="{ 'border-dashed bg-card/50': item.key === 'inspector' }"
-                                >
-                                  <CardContent class="min-w-0 overflow-x-auto px-4">
-                                    <div v-for="[key, value] of item.value" :key="key">
-                                      <strong v-if="!isFunction(value)">{{ key }}:</strong>
-                                      <DatexSource :value="value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
-                                    </div>
-                                  </CardContent>
-                                </Card>
-                              </div>
+                                <div v-if="item.value instanceof Map">
+                                    <Card
+                                        class="mb-2 gap-2 py-4"
+                                        :class="{
+                                            'border-dashed bg-card/50': item.key === 'inspector',
+                                        }"
+                                    >
+                                        <CardContent class="min-w-0 overflow-x-auto px-4">
+                                            <div v-for="[key, value] of item.value" :key="key">
+                                                <strong v-if="!isFunction(value)"
+                                                    >{{ key }}:</strong
+                                                >
+                                                <DatexSource
+                                                    :value="value"
+                                                    class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
+                                                />
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </div>
                                 <DatexSource
                                     v-else
                                     :value="item.value"

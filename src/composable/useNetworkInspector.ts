@@ -30,7 +30,7 @@ function getSender(parsedBlock: ParsedSection[]): string {
 
     const sender = routingHeader.fields.find((field) => field.name === 'Sender');
     return sender && 'parsedValue' in sender
-        ? (sender.parsedValue?.toString() || 'Unknown')
+        ? sender.parsedValue?.toString() || 'Unknown'
         : 'Unknown';
 }
 

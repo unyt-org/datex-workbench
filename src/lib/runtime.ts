@@ -22,7 +22,7 @@ const defaultConfig: RuntimeConfig = {
         },
     ],
     env: null,
-    vault_location: 'session_storage'
+    vault_location: 'session_storage',
 };
 
 const logLevel = localStorage.getItem('datexRuntimeLogLevel') as

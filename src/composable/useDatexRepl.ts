@@ -62,7 +62,7 @@ function persistReplState(endpoint: Endpoint, state: ReplState) {
 }
 
 function endpointIfNotLocal(endpoint: Endpoint): Endpoint | null {
-    if (endpoint.toString() === "@@local") {
+    if (endpoint.toString() === '@@local') {
         return null;
     }
     return endpoint;

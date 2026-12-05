@@ -1,5 +1,5 @@
-import { Tagged } from "@unyt/datex/lib";
-import { Datex } from "./runtime";
+import { Tagged } from '@unyt/datex/lib';
+import { Datex } from './runtime';
 
 export function formatValue(value: unknown) {
     try {
