@@ -4,9 +4,21 @@ import IconLogo from '@/components/icons/IconLogo.vue';
 import { useI18n } from 'vue-i18n';
 import { sidebarItems } from '@/lib/sidebar-items';
 import EndpointSearch from '@/components/Endpoints/EndpointSearch.vue';
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
+import { activeEndpoint } from '@/lib/inspector/mod';
+import { ref, watch } from 'vue';
 
 const { t } = useI18n();
 const router = useRouter();
+
+const selectedTab = ref<'api' | 'quick-actions'>('api');
+watch(
+    () => activeEndpoint.value?.toString(),
+    (endpoint) => {
+        selectedTab.value = endpoint === '@@local' ? 'quick-actions' : 'api';
+    },
+    { immediate: true },
+);
 
 const quickActionItems = ['repl', 'networkInspector']; // , 'memory', 'about'];
 
@@ -21,7 +33,7 @@ function navigate(route: string | null) {
 
 <template>
     <main class="flex h-full w-full items-center justify-center bg-background p-8">
-        <div class="flex flex-col items-center justify-center gap-12">
+        <div class="flex w-full max-w-xl flex-col items-center justify-center gap-12">
             <!-- Header -->
             <div class="flex flex-col items-center gap-2 text-center">
                 <div class="flex items-center gap-3">
@@ -30,75 +42,92 @@ function navigate(route: string | null) {
                         DATEX Workbench
                     </h1>
                 </div>
-                <p class="text-sm text-muted-foreground">
-                    {{ t('welcome.subtitle') }}
-                </p>
+                <i18n-t
+                    keypath="welcome.subtitle"
+                    scope="global"
+                    tag="p"
+                    class="text-sm text-muted-foreground"
+                >
+                    <template #runtime>
+                        <a
+                            href="https://datex.unyt.org"
+                            target="_blank"
+                            class="hover:text-foreground transition-colors"
+                            >{{ t('welcome.runtime') }}</a
+                        >
+                    </template>
+                </i18n-t>
             </div>
 
             <!-- Endpoint search -->
             <EndpointSearch fullWidth />
 
-            <!-- Quick actions -->
-            <div class="w-full max-w-xl">
-                <p class="mb-4 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-                    {{ t('welcome.quickActions') }}
-                </p>
-                <div class="grid grid-cols-2 gap-3">
-                    <button
-                        v-for="action in quickActions"
-                        :key="action.label"
-                        class="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 text-left transition-all hover:border-primary/50 hover:bg-accent cursor-pointer"
-                        @click="navigate(action.path)"
+            <TabsRoot v-model="selectedTab" class="w-full max-w-xl">
+                <TabsList class="mb-4 flex items-center gap-3" :aria-label="t('welcome.sections')">
+                    <TabsTrigger
+                        value="api"
+                        class="text-xs font-semibold uppercase tracking-wide cursor-pointer text-gray-500 hover:text-gray-400 data-[state=active]:text-foreground"
                     >
-                        <!-- Icon -->
-                        <div class="flex items-center justify-between">
-                            <div
-                                class="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary"
+                        {{ t('welcome.api') }}
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="quick-actions"
+                        class="text-xs font-semibold uppercase tracking-wide cursor-pointer text-gray-500 hover:text-gray-400 data-[state=active]:text-foreground"
+                    >
+                        {{ t('welcome.quickActions') }}
+                    </TabsTrigger>
+                </TabsList>
+                <div class="grid">
+                    <TabsContent
+                        force-mount
+                        value="api"
+                        class="col-start-1 row-start-1 text-sm text-muted-foreground data-[state=inactive]:invisible"
+                    >
+                        TODO: API
+                    </TabsContent>
+                    <TabsContent
+                        force-mount
+                        value="quick-actions"
+                        class="col-start-1 row-start-1 data-[state=inactive]:invisible"
+                    >
+                        <div class="grid grid-cols-2 gap-3">
+                            <button
+                                v-for="action in quickActions"
+                                :key="action.label"
+                                class="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 text-left transition-all hover:border-primary/50 hover:bg-accent cursor-pointer"
+                                @click="navigate(action.path)"
                             >
-                                <component :is="action.icon" :size="28" class="h-4 w-4" />
-                            </div>
-                            <svg
-                                class="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                            >
-                                <line x1="5" y1="12" x2="19" y2="12" />
-                                <polyline points="12 5 19 12 12 19" />
-                            </svg>
-                        </div>
+                                <!-- Icon -->
+                                <div class="flex items-center justify-between">
+                                    <div
+                                        class="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary"
+                                    >
+                                        <component :is="action.icon" :size="28" class="h-4 w-4" />
+                                    </div>
+                                    <svg
+                                        class="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <line x1="5" y1="12" x2="19" y2="12" />
+                                        <polyline points="12 5 19 12 12 19" />
+                                    </svg>
+                                </div>
 
-                        <!-- Text -->
-                        <div>
-                            <p class="font-medium text-foreground">{{ t(action.label) }}</p>
-                            <p class="text-sm text-muted-foreground">{{ t(action.description) }}</p>
+                                <!-- Text -->
+                                <div>
+                                    <p class="font-medium text-foreground">{{ t(action.label) }}</p>
+                                    <p class="text-sm text-muted-foreground">
+                                        {{ t(action.description) }}
+                                    </p>
+                                </div>
+                            </button>
                         </div>
-                    </button>
+                    </TabsContent>
                 </div>
-            </div>
-
-            <!-- Footer links -->
-            <div class="flex gap-6 text-xs text-muted-foreground">
-                <a
-                    href="https://unyt.org"
-                    target="_blank"
-                    class="hover:text-foreground transition-colors"
-                    >unyt.org</a
-                >
-                <a
-                    href="https://github.com/unyt-org/datex-workbench"
-                    target="_blank"
-                    class="hover:text-foreground transition-colors"
-                    >GitHub</a
-                >
-                <a
-                    href="https://docs.unyt.org"
-                    target="_blank"
-                    class="hover:text-foreground transition-colors"
-                    >Docs</a
-                >
-            </div>
+            </TabsRoot>
         </div>
     </main>
 </template>

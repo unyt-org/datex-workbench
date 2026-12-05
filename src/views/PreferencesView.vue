@@ -233,6 +233,16 @@ function confirmResetAll() {
                 </div>
             </section>
 
+            <div class="text-center text-xs text-muted-foreground">
+                &copy; {{ new Date().getFullYear() }}
+                <a
+                    href="https://unyt.org"
+                    target="_blank"
+                    class="hover:text-foreground transition-colors"
+                    >unyt.org</a
+                >
+            </div>
+
             <!-- Reset all confirmation -->
             <div
                 v-if="showResetAllConfirm"
