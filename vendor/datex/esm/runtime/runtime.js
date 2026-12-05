@@ -6,7 +6,7 @@ import { Endpoint } from "../lib/mod.js";
 import { getDeviceTypeAndVersions } from "../utils/device-info.js";
 // TODO: move to global.ts
 /** auto-generated version - do not edit: */
-const VERSION = "0.0.17";
+const VERSION = "0.0.18";
 /**
  * The main Runtime class for executing Datex scripts and managing communication interfaces.
  */

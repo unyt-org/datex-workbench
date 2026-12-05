@@ -71,6 +71,7 @@ export function __wbg_exportKey_ce86487ed97172ea(...args: any[]): any;
 export function __wbg_fromCodePoint_9732a81eca648320(...args: any[]): any;
 export function __wbg_from_8a57180716c586ee(arg0: any): any[];
 export function __wbg_generateKey_073b1d14947ffbdc(...args: any[]): any;
+export function __wbg_getItem_e9c69543670e85ca(...args: any[]): any;
 export function __wbg_getRandomValues_d1f6a3c738b6cec2(...args: any[]): any;
 export function __wbg_getReader_0cd37e95fbf00f7f(arg0: any): any;
 export function __wbg_getWriter_a66f661ac532a709(...args: any[]): any;
@@ -101,6 +102,7 @@ export function __wbg_jsruntime_new(arg0: any): any;
 export function __wbg_length_68a9d5278d084f4f(arg0: any): any;
 export function __wbg_length_7abf942ae12c9744(arg0: any): any;
 export function __wbg_length_fb04d16d7bdf6d4c(arg0: any): any;
+export function __wbg_localStorage_f5ee3e0360d33f52(...args: any[]): any;
 export function __wbg_log_534d68700f4f2519(arg0: any, arg1: any, arg2: any, arg3: any): void;
 export function __wbg_message_5c6ab4dd6c4b34e8(arg0: any): any;
 export function __wbg_navigator_e8073f0771c8d619(arg0: any): any;
@@ -132,6 +134,8 @@ export function __wbg_requestPort_bb908206a009e1c9(arg0: any): any;
 export function __wbg_resolve_0183de2e8c6b1d54(arg0: any): Promise<any>;
 export function __wbg_send_99d049cae69c53cc(...args: any[]): any;
 export function __wbg_serial_7f54fcd24ab16cc5(arg0: any): any;
+export function __wbg_sessionStorage_85ceefbe7311223d(...args: any[]): any;
+export function __wbg_setItem_88748f843329310b(...args: any[]): any;
 export function __wbg_setTimeout_ef24d2fc3ad97385(...args: any[]): any;
 export function __wbg_set_5f806304fb633ab3(arg0: any, arg1: any, arg2: any): any;
 export function __wbg_set_6be42768c690e380(arg0: any, arg1: any, arg2: any): void;
@@ -377,10 +381,6 @@ export class JSRuntime {
      * @returns {Promise<Uint8Array>}
      */
     compile(script: string, inserted_values?: any[] | null): Promise<Uint8Array>;
-    /**
-     * @returns {Promise<Promise<any>>}
-     */
-    crypto_test_tmp(): Promise<Promise<any>>;
     /**
      * Get a handle to the DIF interface of the runtime
      * @returns {JSDIFInterface}

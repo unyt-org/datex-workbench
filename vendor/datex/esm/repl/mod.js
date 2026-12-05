@@ -24,6 +24,7 @@ export class Repl {
                 mode: tagged("Pretty", {
                     indent: 4,
                     indent_type: tagged("Spaces"),
+                    always_use_newlines: true,
                 }),
                 json_compat: false,
                 colorized: false,

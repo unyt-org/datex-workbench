@@ -11,20 +11,23 @@
  * const result = await Datex.execute("@example :: 1 + 2");
  * ```
  */
-import { Endpoint, tagged } from "./lib/mod.js";
+import { tagged } from "./lib/mod.js";
 import { Runtime } from "./runtime/runtime.js";
 /**
  * The default configuration for the Datex runtime.
+ * This creates a new anonymous endpoint with a websocket client interface connected to "wss://example.unyt.land"..
  */
 const defaultConfig = {
-    endpoint: Endpoint.get("@unyt"),
+    endpoint: null,
     name: null,
+    keys: null,
     interfaces: [{
             priority: tagged("Priority", 1),
             type: "websocket-client",
             config: { url: "wss://example.unyt.land" },
         }],
     env: null,
+    vault_location: "local_storage",
 };
 /**
  * The default instance of the Datex runtime.

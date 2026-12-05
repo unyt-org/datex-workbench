@@ -3,6 +3,7 @@ export type IndentType = Tagged<"Spaces"> | Tagged<"Tabs">;
 export type FormattingMode = Tagged<"Compact"> | Tagged<"Pretty", {
     indent: number;
     indent_type: IndentType;
+    always_use_newlines: boolean;
 }>;
 export type FormattingOptions = {
     mode: FormattingMode;
