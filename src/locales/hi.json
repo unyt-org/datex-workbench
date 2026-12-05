@@ -1,6 +1,9 @@
 {
     "welcome": {
-        "subtitle": "DATEX रनटाइम के लिए डेवलपर टूलिंग",
+        "subtitle": "{runtime} के लिए डेवलपर टूलिंग",
+        "runtime": "DATEX रनटाइम",
+        "sections": "स्वागत पृष्ठ के अनुभाग",
+        "api": "API",
         "quickActions": "त्वरित क्रियाएं",
         "networkDesc": "रीयल टाइम में DATEX नेटवर्क ब्लॉक की निगरानी करें",
         "nodeDesc": "DATEX नोड ग्राफ़ देखें और संपादित करें",

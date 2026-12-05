@@ -1,6 +1,9 @@
 {
     "welcome": {
-        "subtitle": "Developer tooling for the DATEX runtime",
+        "subtitle": "Developer tooling for the {runtime}",
+        "runtime": "DATEX runtime",
+        "sections": "Welcome sections",
+        "api": "API",
         "quickActions": "Quick Actions",
         "networkDesc": "Monitor and inspect DATEX network blocks in real time",
         "nodeDesc": "Visualize and edit the DATEX node graph",

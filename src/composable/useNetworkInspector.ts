@@ -1,6 +1,7 @@
 import { activeEndpoint, activeInspector } from '@/lib/inspector/mod';
 import { Datex } from '@/lib/runtime';
 import type { RawBlockEntry } from '@/types/NetworkInspector/BlockEntry';
+import { getBlockReceivers } from '@/utils/getBlockReceivers';
 import type { Inspector } from '@unyt/datex';
 import { parseStructure, type ParsedSection } from '@unyt/speck';
 import { ref, watch, type Ref } from 'vue';
@@ -31,16 +32,6 @@ function getSender(parsedBlock: ParsedSection[]): string {
     return sender && 'parsedValue' in sender
         ? sender.parsedValue?.toString() || 'Unknown'
         : 'Unknown';
-}
-
-function getReceivers(parsedBlock: ParsedSection[]): string[] {
-    const routingHeader = parsedBlock.find((section) => section.name === 'Routing Header');
-    if (!routingHeader) return [];
-
-    const receivers = routingHeader.fields.filter((field) => field.name === 'Receivers');
-    return receivers.map((field) =>
-        'parsedValue' in field ? field.parsedValue?.toString() || '' : '',
-    );
 }
 
 function getTimestamp(parsedBlock: ParsedSection[]): number {
@@ -147,7 +138,7 @@ function extractBlockMetadata(parsedBlock: ParsedSection[]) {
     return {
         blockType: getBlockType(parsedBlock),
         sender: getSender(parsedBlock),
-        receivers: getReceivers(parsedBlock),
+        receivers: getBlockReceivers(parsedBlock),
         timestamp: getTimestamp(parsedBlock),
         size: getBlockSize(parsedBlock),
         encryptionType: getEncryptionType(parsedBlock),

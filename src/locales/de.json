@@ -1,6 +1,9 @@
 {
     "welcome": {
-        "subtitle": "Entwicklungstools für DATEX",
+        "subtitle": "Entwicklungstools für {runtime}",
+        "runtime": "DATEX",
+        "sections": "Startseitenbereiche",
+        "api": "API",
         "quickActions": "Schnellaktionen",
         "networkDesc": "DATEX-Netzwerkblöcke in Echtzeit überwachen und untersuchen",
         "nodeDesc": "Den DATEX-Knotengraphen visualisieren und bearbeiten",
