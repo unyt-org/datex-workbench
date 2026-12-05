@@ -11,6 +11,8 @@ import { Datex } from '@/lib/runtime';
 import DatexSource from '@/components/DatexSource.vue';
 import Card from '@/components/ui/card/Card.vue';
 import CardContent from '@/components/ui/card/CardContent.vue';
+import CardHeader from '@/components/ui/card/CardHeader.vue';
+import CardTitle from '@/components/ui/card/CardTitle.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -82,7 +84,7 @@ function navigate(route: string | null) {
             <!-- Endpoint search -->
             <EndpointSearch fullWidth />
 
-            <TabsRoot v-model="selectedTab" class="w-full max-w-xl">
+            <TabsRoot v-model="selectedTab" class="w-full min-w-0 max-w-xl">
                 <TabsList class="mb-4 flex items-center gap-3" :aria-label="t('welcome.sections')">
                     <TabsTrigger
                         v-if="apiItems.length > 0"
@@ -98,23 +100,30 @@ function navigate(route: string | null) {
                         {{ t('welcome.quickActions') }}
                     </TabsTrigger>
                 </TabsList>
-                <div class="grid">
+                <div class="grid grid-cols-[minmax(0,1fr)]">
                     <TabsContent
                         force-mount
                         value="api"
-                        class="col-start-1 row-start-1 text-sm text-muted-foreground data-[state=inactive]:invisible"
+                        class="col-start-1 row-start-1 min-w-0 text-sm text-muted-foreground data-[state=inactive]:invisible"
                     >
-                        <Card v-for="item in apiItems" :key="item.key" class="mb-2">
-                            <CardContent>
-                              <span class="font-semibold">{{ item.key }}:</span>
-                              <DatexSource :value="item.value" />
+                        <Card v-for="item in apiItems" :key="item.key" class="mb-2 gap-2 py-4">
+                            <CardHeader class="px-4">
+                                <CardTitle class="break-all text-sm leading-tight">
+                                    {{ item.key }}
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent class="min-w-0 overflow-x-auto px-4">
+                                <DatexSource
+                                    :value="item.value"
+                                    class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
+                                />
                             </CardContent>
                         </Card>
                     </TabsContent>
                     <TabsContent
                         force-mount
                         value="quick-actions"
-                        class="col-start-1 row-start-1 data-[state=inactive]:invisible"
+                        class="col-start-1 row-start-1 min-w-0 data-[state=inactive]:invisible"
                     >
                         <div class="grid grid-cols-2 gap-3">
                             <button
