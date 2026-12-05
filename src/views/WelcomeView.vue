@@ -6,25 +6,43 @@ import { sidebarItems } from '@/lib/sidebar-items';
 import EndpointSearch from '@/components/Endpoints/EndpointSearch.vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { activeEndpoint } from '@/lib/inspector/mod';
-import { ref, watch } from 'vue';
+import { ref, shallowRef, watch } from 'vue';
+import { Datex } from '@/lib/runtime';
+import DatexSource from '@/components/DatexSource.vue';
 
 const { t } = useI18n();
 const router = useRouter();
 
 const selectedTab = ref<'api' | 'quick-actions'>('api');
-watch(
-    () => activeEndpoint.value?.toString(),
-    (endpoint) => {
-        selectedTab.value = endpoint === '@@local' ? 'quick-actions' : 'api';
-    },
-    { immediate: true },
-);
-
 const quickActionItems = ['repl', 'networkInspector']; // , 'memory', 'about'];
 
 const quickActions = sidebarItems
     .filter((item) => quickActionItems.includes(item.key))
     .sort((a, b) => quickActionItems.indexOf(a.key) - quickActionItems.indexOf(b.key));
+
+type ApiItem = {
+    key: string;
+    value: unknown;
+};
+
+const apiItems = shallowRef<ApiItem[]>([]);
+watch(
+    () => activeEndpoint.value,
+    async (endpoint) => {
+      if (endpoint) {
+        const publicEndpointEntries = await Datex.execute<Map<string, unknown>>(endpoint.toString() + "->entries()");
+        console.log("etnries", publicEndpointEntries);
+        const publicEndpointKeyValues = publicEndpointEntries.entries().toArray();
+        apiItems.value = publicEndpointKeyValues.map(([key, value]) => ({
+          key,
+          value,
+        }));
+        selectedTab.value = endpoint.toString() === '@@local' || apiItems.value.length === 0 ? 'quick-actions' : 'api';
+
+      }
+    },
+    { immediate: true }
+);
 
 function navigate(route: string | null) {
     if (route) router.push(route);
@@ -65,6 +83,7 @@ function navigate(route: string | null) {
             <TabsRoot v-model="selectedTab" class="w-full max-w-xl">
                 <TabsList class="mb-4 flex items-center gap-3" :aria-label="t('welcome.sections')">
                     <TabsTrigger
+                        v-if="apiItems.length > 0"
                         value="api"
                         class="text-xs font-semibold uppercase tracking-wide cursor-pointer text-gray-500 hover:text-gray-400 data-[state=active]:text-foreground"
                     >
@@ -83,7 +102,10 @@ function navigate(route: string | null) {
                         value="api"
                         class="col-start-1 row-start-1 text-sm text-muted-foreground data-[state=inactive]:invisible"
                     >
-                        TODO: API
+                        <div v-for="item in apiItems" :key="item.key" class="mb-2">
+                            <span class="font-semibold">{{ item.key }}:</span>
+                            <DatexSource :value="item.value" />
+                        </div>
                     </TabsContent>
                     <TabsContent
                         force-mount
