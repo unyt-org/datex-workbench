@@ -35,12 +35,10 @@ watch(
     async (endpoint) => {
       if (endpoint) {
         const publicEndpointEntries = await Datex.execute<Map<string, unknown>>(endpoint.toString() + "->entries()");
-        console.log("etnries", publicEndpointEntries);
         const publicEndpointKeyValues = publicEndpointEntries.entries().toArray();
-        apiItems.value = publicEndpointKeyValues.map(([key, value]) => ({
-          key,
-          value,
-        }));
+        apiItems.value = publicEndpointKeyValues
+          .map(([key, value]) => ({ key, value }))
+          .sort((a, b) => Number(a.key === 'inspector') - Number(b.key === 'inspector'));
         selectedTab.value = endpoint.toString() === '@@local' || apiItems.value.length === 0 ? 'quick-actions' : 'api';
 
       }
@@ -106,10 +104,21 @@ function navigate(route: string | null) {
                         value="api"
                         class="col-start-1 row-start-1 min-w-0 text-sm text-muted-foreground data-[state=inactive]:invisible"
                     >
-                        <Card v-for="item in apiItems" :key="item.key" class="mb-2 gap-2 py-4">
+                        <Card
+                            v-for="item in apiItems"
+                            :key="item.key"
+                            class="mb-2 gap-2 py-4"
+                            :class="{ 'border-dashed bg-card/50': item.key === 'inspector' }"
+                        >
                             <CardHeader class="px-4">
                                 <CardTitle class="break-all text-sm leading-tight">
                                     {{ item.key }}
+                                    {{ item.key === 'inspector' ? ' ' : '' }}
+                                    <span
+                                        v-if="item.key === 'inspector'"
+                                        class="ml-2 rounded bg-foreground px-1.5 py-0.5 text-xs font-medium text-background"
+                                        >debug</span
+                                    >
                                 </CardTitle>
                             </CardHeader>
                             <CardContent class="min-w-0 overflow-x-auto px-4">
