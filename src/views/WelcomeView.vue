@@ -9,6 +9,8 @@ import { activeEndpoint } from '@/lib/inspector/mod';
 import { ref, shallowRef, watch } from 'vue';
 import { Datex } from '@/lib/runtime';
 import DatexSource from '@/components/DatexSource.vue';
+import Card from '@/components/ui/card/Card.vue';
+import CardContent from '@/components/ui/card/CardContent.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -102,10 +104,12 @@ function navigate(route: string | null) {
                         value="api"
                         class="col-start-1 row-start-1 text-sm text-muted-foreground data-[state=inactive]:invisible"
                     >
-                        <div v-for="item in apiItems" :key="item.key" class="mb-2">
-                            <span class="font-semibold">{{ item.key }}:</span>
-                            <DatexSource :value="item.value" />
-                        </div>
+                        <Card v-for="item in apiItems" :key="item.key" class="mb-2">
+                            <CardContent>
+                              <span class="font-semibold">{{ item.key }}:</span>
+                              <DatexSource :value="item.value" />
+                            </CardContent>
+                        </Card>
                     </TabsContent>
                     <TabsContent
                         force-mount
