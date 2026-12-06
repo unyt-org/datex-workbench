@@ -51,6 +51,12 @@ function getValueIcon(value: unknown): LucideIcon {
     return PackageIcon;
 }
 
+function getValueIconColor(value: unknown): string | undefined {
+    if (isSharedContainer(value))
+        return datexKeywordColor.value;
+    return undefined;
+}
+
 const knownPrefixes = ['mut', 'shared', '\'mut', '\'shared'];
 
 function separatePrefixesFromValueString(valueString: string): {value: string, prefixes: string[]} {
@@ -95,7 +101,7 @@ function getValueDocs(value: unknown): string|null {
     <CardHeader class="px-4">
       <CardTitle class="break-all text-sm leading-tight flex justify-between items-center gap-2">
         <span class="flex items-center gap-2">
-          <component :is="getValueIcon(value)" class="inline-block size-5" />
+          <component :is="getValueIcon(value)" class="inline-block size-5" :style="{ color: getValueIconColor(value) }" />
           {{ name }}
         </span>
         <div class="flex items-center gap-2">
