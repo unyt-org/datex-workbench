@@ -20,6 +20,7 @@ import EndpointSearch from '@/components/Endpoints/EndpointSearch.vue';
 import StandaloneWindowHeader from '@/components/Endpoints/StandaloneWindowHeader.vue';
 import { useWindowControlsOverlay } from '@/utils/windowControlsOverlay';
 import BlockIcons from '@/components/NetworkInspector/BlockIcons.vue';
+import CopyBlockButton from '@/components/BlockViewer/CopyBlockButton.vue';
 
 const { t } = useI18n();
 
@@ -221,12 +222,15 @@ const controlsOverlayEnabled = useWindowControlsOverlay();
                             selectedBlockEntry?.receivers.join(', ')
                         }}</span>
                     </div>
-                    <button
-                        class="text-muted-foreground hover:text-foreground transition"
-                        @click="closeBlockViewer"
-                    >
-                        <X class="size-4" />
-                    </button>
+                    <div class="flex shrink-0 items-center gap-1">
+                        <CopyBlockButton :blockData="selectedBlock" />
+                        <button
+                            class="text-muted-foreground hover:text-foreground transition"
+                            @click="closeBlockViewer"
+                        >
+                            <X class="size-4" />
+                        </button>
+                    </div>
                 </div>
                 <div class="min-h-0 flex-1 overflow-y-auto">
                     <DatexBlockProtocolView

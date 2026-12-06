@@ -7,6 +7,7 @@ import type { Span, FlatInstruction } from '@unyt/datex/runtime';
 const props = withDefaults(
     defineProps<{
         instruction: FlatInstruction;
+        dxb: Uint8Array;
         showNested: boolean;
         indentLevel?: number;
     }>(),
@@ -46,8 +47,8 @@ function focusSpan(span: Span | null) {
         @mouseenter="focusSpan(parts.span)"
         @mouseleave="focusSpan(null)"
     >
-        <summary class="flat-line">
-            <InstructionLabel :name="parts.name" :meta="parts.meta" />
+        <summary class="flat-line group/instruction">
+            <InstructionLabel :name="parts.name" :meta="parts.meta" :dxb="dxb" :span="parts.span" />
         </summary>
 
         <div :style="bgStyle">
@@ -55,15 +56,22 @@ function focusSpan(span: Span | null) {
                 v-for="(nested, i) in innerInstructions"
                 :key="i"
                 :instruction="nested"
+                :dxb="dxb"
                 :show-nested="showNested"
                 :indent-level="indentLevel + 1"
+                v-model="selectedBodySpan"
             />
         </div>
     </details>
 
     <!-- Leaf instruction: just a line -->
-    <div v-else class="flat-line" @mouseenter="focusSpan(parts.span)" @mouseleave="focusSpan(null)">
-        <InstructionLabel :name="parts.name" :meta="parts.meta" />
+    <div
+        v-else
+        class="flat-line group/instruction"
+        @mouseenter="focusSpan(parts.span)"
+        @mouseleave="focusSpan(null)"
+    >
+        <InstructionLabel :name="parts.name" :meta="parts.meta" :dxb="dxb" :span="parts.span" />
     </div>
 </template>
 

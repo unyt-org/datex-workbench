@@ -63,6 +63,9 @@
     "block": {
         "openFile": "Datei öffnen",
         "saveBin": ".dxb speichern",
+        "copyHex": "Block als Hexadezimalwert kopieren",
+        "copiedHex": "Block als Hexadezimalwert kopiert",
+        "failedToCopyHex": "Block konnte nicht als Hexadezimalwert kopiert werden",
         "dropHint": "Eine .dxb-Datei hier ablegen oder „Datei öffnen“ klicken",
         "dropOverlay": ".dxb-Datei hier ablegen",
         "loadExample": "Beispielblock laden",
@@ -72,6 +75,9 @@
         "failedToLoadExample": "Beispielblock konnte nicht geladen werden"
     },
     "disassembler": {
+        "copyHex": "Anweisung als Hexadezimalwert kopieren",
+        "copiedHex": "Anweisung als Hexadezimalwert kopiert",
+        "failedToCopyHex": "Anweisung konnte nicht als Hexadezimalwert kopiert werden",
         "disassembler": "INSTRUCTIONS",
         "decompiler": "DECOMPILED CODE",
         "tree": "Baum",

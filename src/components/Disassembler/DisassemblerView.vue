@@ -127,6 +127,7 @@ try {
                 <template v-if="viewMode === 'tree' && treeData[0]">
                     <InstructionTreeNode
                         :node="treeData[0]"
+                        :dxb="dxb"
                         :show-nested="showNested"
                         v-model="selectedBodySpan"
                     />
@@ -138,6 +139,7 @@ try {
                         v-for="(inst, i) in flatData[0]"
                         :key="i"
                         :instruction="inst"
+                        :dxb="dxb"
                         :show-nested="showNested"
                         v-model="selectedBodySpan"
                     />
