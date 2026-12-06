@@ -6,14 +6,10 @@ import { sidebarItems } from '@/lib/sidebar-items';
 import EndpointSearch from '@/components/Endpoints/EndpointSearch.vue';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import { activeEndpoint } from '@/lib/inspector/mod';
+import { useEndpointConnectionStatus } from '@/lib/composables/use-endpoint-connection-status';
 import { ref, shallowRef, watch } from 'vue';
 import { Datex } from '@/lib/runtime';
-import DatexSource from '@/components/DatexSource.vue';
-import Card from '@/components/ui/card/Card.vue';
-import CardContent from '@/components/ui/card/CardContent.vue';
-import CardHeader from '@/components/ui/card/CardHeader.vue';
-import CardTitle from '@/components/ui/card/CardTitle.vue';
-import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/shared-container';
+import DatexValue from '@/components/DatexValues/DatexValue.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -31,19 +27,35 @@ type ApiItem = {
 };
 
 const apiItems = shallowRef<ApiItem[]>([]);
+const { isConnected } = useEndpointConnectionStatus(activeEndpoint);
 watch(
-    () => activeEndpoint.value,
-    async (endpoint) => {
-        if (endpoint) {
-            const publicEndpointEntries = await Datex.execute<Map<string, unknown>>(
-                endpoint.toString() + '->entries()',
-            );
-            const publicEndpointKeyValues = publicEndpointEntries.entries().toArray();
-            apiItems.value = publicEndpointKeyValues
-                .map(([key, value]) => ({ key, value }))
-                .sort((a, b) => Number(a.key === 'inspector') - Number(b.key === 'inspector'));
-            const hasApi = apiItems.value.filter((item) => item.key !== 'inspector').length > 0;
-            selectedTab.value = hasApi ? 'api' : 'quick-actions';
+    [activeEndpoint, isConnected],
+    async ([endpoint, connected], _previous, onCleanup) => {
+        let cancelled = false;
+        onCleanup(() => {
+            cancelled = true;
+        });
+        apiItems.value = [];
+        selectedTab.value = 'quick-actions';
+        if (endpoint && connected) {
+            try {
+                const publicEndpointEntries = await Datex.execute<Map<string, unknown>>(
+                    endpoint.toString() + '->entries()',
+                );
+                if (cancelled) return;
+                const publicEndpointKeyValues = publicEndpointEntries.entries().toArray();
+                apiItems.value = publicEndpointKeyValues
+                    .map(([key, value]) => ({ key, value }))
+                    .sort((a, b) => Number(a.key === 'inspector') - Number(b.key === 'inspector'));
+                const hasApi = apiItems.value.filter((item) => item.key !== 'inspector').length > 0;
+                selectedTab.value = hasApi ? 'api' : 'quick-actions';
+            } catch (error) {
+                console.error(
+                    'Failed to load public entries for endpoint',
+                    endpoint.toString(),
+                    error,
+                );
+            }
         }
     },
     { immediate: true },
@@ -51,12 +63,6 @@ watch(
 
 function navigate(route: string | null) {
     if (route) router.push(route);
-}
-
-function isFunction(value: unknown): boolean {
-    if (value instanceof ReferencedSharedContainer || value instanceof OwnedSharedContainer)
-        value = value.value;
-    return typeof value === 'function' && !!value.name;
 }
 </script>
 
@@ -113,51 +119,12 @@ function isFunction(value: unknown): boolean {
                         value="api"
                         class="col-start-1 row-start-1 min-w-0 text-sm text-muted-foreground data-[state=inactive]:invisible"
                     >
-                        <Card
-                            v-for="item in apiItems"
+                        <DatexValue v-for="item in apiItems"
                             :key="item.key"
-                            class="mb-2 gap-2 py-4"
-                            :class="{ 'border-dashed bg-card/50': item.key === 'inspector' }"
-                        >
-                            <CardHeader class="px-4">
-                                <CardTitle class="break-all text-sm leading-tight">
-                                    {{ item.key }}
-                                    {{ item.key === 'inspector' ? ' ' : '' }}
-                                    <span
-                                        v-if="item.key === 'inspector'"
-                                        class="ml-2 rounded bg-foreground/80 px-1.5 py-0.5 text-xs font-medium text-background"
-                                        >debug</span
-                                    >
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent class="min-w-0 overflow-x-auto px-4">
-                                <div v-if="item.value instanceof Map">
-                                    <Card
-                                        class="mb-2 gap-2 py-4"
-                                        :class="{
-                                            'border-dashed bg-card/50': item.key === 'inspector',
-                                        }"
-                                    >
-                                        <CardContent class="min-w-0 overflow-x-auto px-4">
-                                            <div v-for="[key, value] of item.value" :key="key">
-                                                <strong v-if="!isFunction(value)"
-                                                    >{{ key }}:</strong
-                                                >
-                                                <DatexSource
-                                                    :value="value"
-                                                    class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
-                                                />
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                                <DatexSource
-                                    v-else
-                                    :value="item.value"
-                                    class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
-                                />
-                            </CardContent>
-                        </Card>
+                            :value="item.value"
+                            :name="item.key"
+                            :isDebug="item.key === 'inspector'"
+                        />
                     </TabsContent>
                     <TabsContent
                         force-mount

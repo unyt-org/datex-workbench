@@ -6,7 +6,7 @@
 import { ref } from 'vue';
 import type { BaseSharedContainer } from '@unyt/datex/shared-container';
 import type { Shared } from '@unyt/datex';
-import DatexSource from '../DatexSource.vue';
+import DatexSource from '../DatexValues/DatexSource.vue';
 
 const props = defineProps<{
     value: BaseSharedContainer<unknown, Shared.SharedContainerMutability>;
