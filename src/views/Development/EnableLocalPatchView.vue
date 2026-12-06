@@ -1,12 +1,14 @@
 <script setup lang="ts">
-// get url from params
-const url = new URLSearchParams(window.location.search).get('url');
-console.log('url', url);
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+
+const url = route.query.url as string | undefined;
 
 if (url) {
     localStorage.setItem('localDatexModuleUrl', url);
 }
 
-// redirect to home page
+// Redirect to home page
 window.location.href = '/';
 </script>

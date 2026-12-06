@@ -18,7 +18,7 @@ import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/sha
 const { t } = useI18n();
 const router = useRouter();
 
-const selectedTab = ref<'api' | 'quick-actions'>('api');
+const selectedTab = ref<'api' | 'quick-actions'>('quick-actions');
 const quickActionItems = ['repl', 'networkInspector']; // , 'memory', 'about'];
 
 const quickActions = sidebarItems
@@ -42,10 +42,8 @@ watch(
             apiItems.value = publicEndpointKeyValues
                 .map(([key, value]) => ({ key, value }))
                 .sort((a, b) => Number(a.key === 'inspector') - Number(b.key === 'inspector'));
-            selectedTab.value =
-                endpoint.toString() === '@@local' || apiItems.value.length === 0
-                    ? 'quick-actions'
-                    : 'api';
+            const hasApi = apiItems.value.filter((item) => item.key !== 'inspector').length > 0;
+            selectedTab.value = hasApi ? 'api' : 'quick-actions';
         }
     },
     { immediate: true },
