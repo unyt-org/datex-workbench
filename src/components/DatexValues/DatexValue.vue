@@ -4,7 +4,7 @@ import DatexSource from './DatexSource.vue';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/shared-container';
 import { PackageLiveIcon } from '../custom-icons/package-live.ts';
-import { PackageIcon, PlayIcon } from '@lucide/vue';
+import { NewspaperIcon, PackageIcon, PlayIcon } from '@lucide/vue';
 import type { LucideIcon } from '@lucide/vue';
 import { computed } from 'vue';
 import { formatValue } from '@/lib/format-utils.ts';
@@ -35,19 +35,44 @@ function getCollapsedValue(value: unknown): unknown {
 
 function isFunction(value: unknown): boolean {
     value = getCollapsedValue(value);
-    return typeof value === 'function' && !!value.name;
+    return typeof value === 'function' && !/^class\s/.test(Function.prototype.toString.call(value)) && !!value.name;
+}
+
+function isClass(value: unknown): boolean {
+    value = getCollapsedValue(value);
+    return typeof value === 'function' && /^class\s/.test(Function.prototype.toString.call(value));
 }
 
 function isSharedContainer(value: unknown): value is ReferencedSharedContainer<unknown> | OwnedSharedContainer<unknown> {
     return value instanceof ReferencedSharedContainer || value instanceof OwnedSharedContainer;
 }
 
+function handleDragStart(event: DragEvent) {
+    if (!isSharedContainer(props.value) || !event.dataTransfer) return;
+    event.stopPropagation();
+    const card = event.currentTarget instanceof Element
+        ? event.currentTarget.closest('[data-datex-value-card]')
+        : null;
+    if (card) {
+        const bounds = card.getBoundingClientRect();
+        event.dataTransfer.setDragImage(card, event.clientX - bounds.left, event.clientY - bounds.top);
+    }
+    const pointerId = `$${props.value.pointerAddress}`;
+    if (!Reflect.set(globalThis, pointerId, props.value.value)) {
+        event.preventDefault();
+        return;
+    }
+    event.dataTransfer.effectAllowed = 'copy';
+    event.dataTransfer.setData('text/plain', pointerId);
+}
+
 function getValueIcon(value: unknown): LucideIcon {
-   if (isFunction(value))
+    if (isFunction(value))
         return PlayIcon;
+    if (isClass(value))
+        return NewspaperIcon;
     if (isSharedContainer(value))
         return PackageLiveIcon;
-
     return PackageIcon;
 }
 
@@ -97,12 +122,17 @@ function getValueDocs(value: unknown): string|null {
 
 <template>
   <Card class="mb-2 gap-2 py-4"
-    :class="{ 'border-dashed bg-card/50': isDebug }">
-    <CardHeader class="px-4">
+    :class="{ 'border-dashed bg-card/50': isDebug }"
+    data-datex-value-card>
+    <CardHeader
+      class="px-4"
+      :class="{ 'cursor-grab active:cursor-grabbing': isSharedContainer(value) }"
+      :draggable="isSharedContainer(value)"
+      @dragstart="handleDragStart">
       <CardTitle class="break-all text-sm leading-tight flex justify-between items-center gap-2">
         <span class="flex items-center gap-2">
           <component :is="getValueIcon(value)" class="inline-block size-5" :style="{ color: getValueIconColor(value) }" />
-          {{ name }}
+          {{ name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '') }}
         </span>
         <div class="flex items-center gap-2">
             <span v-for="prefix in valueData.prefixes" :key="prefix"

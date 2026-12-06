@@ -1,12 +1,9 @@
 import type { Reactive } from 'vue';
 import { reactive } from 'vue';
 import { Datex } from './runtime';
-import type { Shared } from '@unyt/datex';
 import type { PointerAddress } from '@unyt/datex/shared-container';
 
-type PointerData = {
-    value: WeakRef<Shared.BaseSharedContainer<unknown, Shared.SharedContainerMutability>>;
-};
+type PointerData = NonNullable<ReturnType<(typeof Datex.dif._cache)['get']>>;
 
 function updateCachedPointers(cachedPointers: Reactive<Map<PointerAddress, PointerData>>) {
     const currentPointers = Datex.dif._cache;
