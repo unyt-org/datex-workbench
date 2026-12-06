@@ -108,7 +108,10 @@ function getValueDocs(value: unknown): string|null {
       </CardTitle>
     </CardHeader>
     <CardContent class="min-w-0 overflow-x-auto px-4">
-      {{ getValueDocs(value) }}
+      <div class="text-muted-foreground mb-2"
+        v-if="getValueDocs(value)">
+        {{ getValueDocs(value) }}
+      </div>
       <div v-if="!isSharedContainer(value) && (value instanceof Map)">
         <DatexValue
           v-for="[key, value] of value" :key="key"
