@@ -18,7 +18,10 @@ export const activeInspector = computed(
     () => connectedInspectorInstances.get(activeEndpoint.value!) ?? null,
 );
 
-const inspectorConnections = new Map<Endpoint, Promise<boolean>>();
+const inspectorConnections = new Map<
+    Endpoint,
+    { promise: Promise<boolean>; state: { cancelled: boolean } }
+>();
 
 effectScope(true).run(() => {
     const { isConnected, pollCount } = useEndpointConnectionStatus(activeEndpoint);
@@ -77,12 +80,19 @@ export async function connectInspector(
     const endpointObj = typeof endpoint === 'string' ? Endpoint.get(endpoint) : endpoint;
     let connection = inspectorConnections.get(endpointObj);
     if (!connection) {
-        connection = createInspector(endpointObj);
+        const state = { cancelled: false };
+        connection = { promise: createInspector(endpointObj, state), state };
+        const currentConnection = connection;
         inspectorConnections.set(endpointObj, connection);
-        void connection.finally(() => inspectorConnections.delete(endpointObj));
+        void connection.promise.finally(() => {
+            if (inspectorConnections.get(endpointObj) === currentConnection) {
+                inspectorConnections.delete(endpointObj);
+            }
+        });
     }
 
-    const connected = await connection;
+    const connected = await connection.promise;
+    if (connection.state.cancelled) return false;
     if (connected && setActive) {
         await setActiveEndpoint(endpointObj, false);
     }
@@ -95,9 +105,15 @@ export async function connectInspector(
  * @param endpoint
  * @returns
  */
-async function createInspector(endpoint: Endpoint): Promise<boolean> {
+async function createInspector(
+    endpoint: Endpoint,
+    connection: { cancelled: boolean },
+): Promise<boolean> {
     try {
         const inspector = await Datex.createInspector(endpoint, endpoint.toString());
+        if (connection.cancelled) {
+            return false;
+        }
         connectedInspectorInstances.set(endpoint, inspector);
         availableInspectorEndpoints.delete(endpoint);
         storeInspectorEndpoints();
@@ -130,6 +146,15 @@ export async function setActiveEndpoint(
 
 export function removeEndpoint(endpoint: Endpoint | string) {
     const endpointObj = typeof endpoint === 'string' ? Endpoint.get(endpoint) : endpoint;
+    if (
+        endpointObj.toString() === '@@local' ||
+        activeEndpoint.value?.toString() === endpointObj.toString()
+    ) {
+        return;
+    }
+    const connection = inspectorConnections.get(endpointObj);
+    if (connection) connection.state.cancelled = true;
+    inspectorConnections.delete(endpointObj);
     connectedInspectorInstances.delete(endpointObj);
     availableInspectorEndpoints.delete(endpointObj);
     storeInspectorEndpoints();

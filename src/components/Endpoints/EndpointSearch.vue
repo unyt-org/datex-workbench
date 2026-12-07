@@ -21,7 +21,8 @@ defineProps<{
     noBorder?: boolean;
 }>();
 
-const { groupedEndpoints, selectedEndpoint, search, searchEndpoint } = useEndpointSearch();
+const { groupedEndpoints, selectedEndpoint, search, searchEndpoint, isDiscoveredEndpoint } =
+    useEndpointSearch();
 
 // triggers ping requests for currently searching endpoint so that it appears in the list when reachable
 useEndpointConnectionStatus(() => searchEndpoint?.value);
@@ -50,7 +51,10 @@ useEndpointConnectionStatus(() => searchEndpoint?.value);
                 </Button>
             </ComboboxTrigger>
         </ComboboxAnchor>
-        <ComboboxList class="w-(--reka-combobox-trigger-width) min-w-[300px]" align="end">
+        <ComboboxList
+            class="w-max min-w-[min(max(300px,var(--reka-combobox-trigger-width)),calc(100vw_-_2rem))] max-w-[calc(100vw_-_2rem)]"
+            align="end"
+        >
             <ComboboxInput v-model="search" placeholder="Find endpoints..." />
             <ComboboxViewport class="max-h-[260px]">
                 <ComboboxEmpty>
@@ -78,26 +82,35 @@ useEndpointConnectionStatus(() => searchEndpoint?.value);
                         :heading="endpointGroup.label"
                     >
                         <ComboboxItem
-                            class="group"
+                            class="group flex items-center justify-between gap-3"
                             v-for="endpoint in endpointGroup.endpoints"
                             :key="endpoint.endpoint.toString()"
                             :value="endpoint"
                         >
-                            <EndpointLabel :endpoint="endpoint.endpoint" />
-                            <div class="flex items-center gap-2 justify-between">
-                                <XIcon
+                            <EndpointLabel class="min-w-0 flex-1" :endpoint="endpoint.endpoint" />
+                            <div class="flex shrink-0 items-center">
+                                <span
                                     v-if="
-                                        selectedEndpoint.endpoint !== endpoint.endpoint &&
+                                        selectedEndpoint?.endpoint?.toString() !==
+                                            endpoint.endpoint.toString() &&
                                         endpoint.endpoint.toString() !== '@@local' &&
-                                        endpointGroup.editable
+                                        endpointGroup.editable &&
+                                        (endpointGroup.allowDiscoveredRemoval ||
+                                            !isDiscoveredEndpoint(endpoint.endpoint))
                                     "
-                                    class="group-hover:visible invisible cursor-pointer"
-                                    @click.stop="
-                                        removeEndpoint(endpoint.endpoint);
-                                        $event.stopPropagation();
-                                    "
-                                />
-                                <ComboboxItemIndicator>
+                                    role="button"
+                                    tabindex="0"
+                                    :aria-label="`Remove endpoint ${endpoint.endpoint.toString()}`"
+                                    class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500 dark:hover:text-rose-400"
+                                    @click.stop="removeEndpoint(endpoint.endpoint)"
+                                    @keydown.enter.stop.prevent="removeEndpoint(endpoint.endpoint)"
+                                    @keydown.space.stop.prevent="removeEndpoint(endpoint.endpoint)"
+                                >
+                                    <XIcon class="h-4 w-4" />
+                                </span>
+                                <ComboboxItemIndicator
+                                    class="flex h-7 w-7 items-center justify-center"
+                                >
                                     <CheckIcon />
                                 </ComboboxItemIndicator>
                             </div>
