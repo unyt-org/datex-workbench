@@ -254,7 +254,7 @@ const {
           />
       </div>
       <template v-else>
-        <div v-if="functionSignature" class="font-mono whitespace-pre-wrap">
+        <div v-if="functionSignature" class="font-mono whitespace-pre-wrap pb-1">
           <DatexSource :valueString="functionSignature.prefix" class="inline [&_pre]:inline [&_pre]:whitespace-pre-wrap" />
           <template v-for="(parameter, index) in functionSignature.parameters" :key="index">
             <button
@@ -271,7 +271,7 @@ const {
               :aria-label="`Argument ${parameter.name}`"
               :aria-invalid="!!argumentErrors[index]"
               :title="argumentErrors[index]"
-              class="inline-block w-32 max-w-full rounded border border-border bg-background px-1 text-foreground outline-none focus:border-primary aria-invalid:border-rose-500"
+              class="inline-block h-[1lh] w-32 max-w-full rounded border border-border bg-background px-1 text-foreground outline-none focus:border-primary aria-invalid:border-rose-500"
               @input="updateArgument(index, $event)"
               @blur="finishEditingArgument(index)"
               @keydown.enter.prevent="finishEditingArgument(index)"
