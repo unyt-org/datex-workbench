@@ -325,7 +325,10 @@ const {
       </template>
       <div v-if="currentShownCallResult" class="mt-4 flex flex-col gap-1">
         <KeepAlive>
-          <DatexValue v-if="currentShownCallResult.type === 'value'" :key="currentShownCallResultIndex" compact :value="currentShownCallResult.value" class="bg-background/70 border-none" />
+          <DatexValue v-if="currentShownCallResult.type === 'value' && currentShownCallResult.value !== undefined" :key="currentShownCallResultIndex" compact :value="currentShownCallResult.value" class="bg-background/70 border-none" />
+          <div v-else-if="currentShownCallResult.type === 'value' && currentShownCallResult.value === undefined" :key="currentShownCallResultIndex + '-undefined'" compact :value="currentShownCallResult.value" class="px-4 py-3 bg-background/70 border-none rounded-lg text-muted-foreground">
+            No result
+          </div>
         </KeepAlive>
 
         <div
