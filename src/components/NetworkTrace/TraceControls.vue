@@ -78,7 +78,7 @@ async function autoTrace() {
 </script>
 
 <template>
-    <div class="flex items-center gap-2 p-4 border-b border-border top-offset">
+    <div class="flex items-center gap-2 page-padding border-b border-border top-offset">
         <Input v-model="endpoint" placeholder="@endpoint" class="w-48 text-foreground" />
         <Input
             v-model.number="timeout"

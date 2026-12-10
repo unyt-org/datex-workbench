@@ -142,8 +142,8 @@ const controlsOverlayEnabled = useWindowControlsOverlay();
 
 <template>
     <StandaloneWindowHeader :title="t('nav.repl')" />
-    <div class="bg-page text-primary relative flex h-full flex-col pt-4 overflow-hidden">
-        <div class="px-4 pb-0 flex justify-end gap-3 items-center">
+    <div class="bg-page text-primary relative flex h-full flex-col page-padding-top overflow-hidden">
+        <div class="page-padding-x pb-0 flex justify-end gap-3 items-center">
             <div :class="controlsOverlayEnabled && 'absolute right-3 top-3'">
                 <Tooltip>
                     <TooltipTrigger>
@@ -167,8 +167,8 @@ const controlsOverlayEnabled = useWindowControlsOverlay();
 
         <div
             ref="scrollContainer"
-            class="flex-1 flex flex-col gap-2 overflow-y-auto p-4 pt-3 font-mono text-sm"
-            :class="{ 'pt-0': !controlsOverlayEnabled }"
+            class="flex-1 flex flex-col gap-2 overflow-y-auto page-padding md:pt-3 font-mono text-sm"
+            :class="{ 'pt-0 md:pt-0': !controlsOverlayEnabled }"
         >
             <template v-for="(entry, i) in entries" :key="i">
                 <div

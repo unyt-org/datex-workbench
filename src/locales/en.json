@@ -15,6 +15,21 @@
         "repl": "REPL",
         "memoryDesc": "View and inspect shared values in cache and memory"
     },
+    "datexValue": {
+        "callNamed": "Call {name}",
+        "callFunction": "Call function",
+        "collapseMethods": "Collapse methods",
+        "expandMethods": "Expand methods",
+        "editArgument": "Edit argument {name}",
+        "argument": "Argument {name}",
+        "setArgument": "Set argument {name}",
+        "clearArguments": "Clear function arguments",
+        "clearResults": "Clear function results",
+        "previousResult": "Previous result",
+        "nextResult": "Next result",
+        "resetAll": "Reset all function arguments and results",
+        "enterExpression": "Enter a DATEX expression"
+    },
     "common": {
         "loading": "Loading...",
         "save": "Save",
@@ -46,7 +61,9 @@
         "system": "System"
     },
     "nav": {
-        "welcome": "Welcome",
+        "menu": "Navigation menu",
+        "menuDescription": "Navigate to a section of the workbench.",
+        "welcome": "Overview",
         "logs": "Logs",
         "block": "Block Viewer",
         "networkInspector": "Network Inspector",

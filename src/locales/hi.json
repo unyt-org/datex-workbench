@@ -15,6 +15,21 @@
         "repl": "REPL",
         "memoryDesc": "कैश और मेमोरी में साझा मानों को देखें और जांचें"
     },
+    "datexValue": {
+        "callNamed": "{name} को कॉल करें",
+        "callFunction": "फ़ंक्शन को कॉल करें",
+        "collapseMethods": "मेथड संक्षिप्त करें",
+        "expandMethods": "मेथड विस्तार करें",
+        "editArgument": "आर्गुमेंट {name} संपादित करें",
+        "argument": "आर्गुमेंट {name}",
+        "setArgument": "आर्गुमेंट {name} सेट करें",
+        "clearArguments": "फ़ंक्शन आर्गुमेंट हटाएं",
+        "clearResults": "फ़ंक्शन परिणाम हटाएं",
+        "previousResult": "पिछला परिणाम",
+        "nextResult": "अगला परिणाम",
+        "resetAll": "सभी फ़ंक्शन आर्गुमेंट और परिणाम रीसेट करें",
+        "enterExpression": "DATEX एक्सप्रेशन दर्ज करें"
+    },
     "common": {
         "loading": "लोड हो रहा है...",
         "save": "सहेजें",
@@ -46,7 +61,9 @@
         "system": "सिस्टम"
     },
     "nav": {
-        "welcome": "स्वागत है",
+        "menu": "नेविगेशन मेनू",
+        "menuDescription": "वर्कबेंच के किसी अनुभाग पर जाएं।",
+        "welcome": "अवलोकन",
         "logs": "लॉग्स",
         "block": "ब्लॉक",
         "networkInspector": "नेटवर्क",

@@ -28,7 +28,7 @@ function updateApiAvailability(state: { hasEntries: boolean; hasPublicApi: boole
 </script>
 
 <template>
-    <main class="flex min-h-full w-full shrink-0 items-center justify-center bg-background p-8">
+    <main class="flex min-h-full w-full shrink-0 items-start justify-center bg-background page-padding pt-6 md:items-center md:p-8">
         <div class="flex w-full max-w-xl flex-col items-center justify-center gap-12">
             <div class="flex flex-col items-center gap-2 text-center">
                 <div class="flex items-center gap-3">
@@ -74,14 +74,14 @@ function updateApiAvailability(state: { hasEntries: boolean; hasPublicApi: boole
                         <TooltipTrigger as-child>
                             <button
                                 type="button"
-                                aria-label="Reset all function arguments and results"
+                                :aria-label="t('datexValue.resetAll')"
                                 class="inline-flex cursor-pointer items-center justify-center pr-2 text-muted-foreground hover:text-foreground"
                                 @click="api?.reset()"
                             >
                                 <BanIcon class="size-3.5" :stroke-width="3" />
                             </button>
                         </TooltipTrigger>
-                        <TooltipContent>Reset all function arguments and results</TooltipContent>
+                        <TooltipContent>{{ t('datexValue.resetAll') }}</TooltipContent>
                     </Tooltip>
                 </div>
                 <div class="grid grid-cols-[minmax(0,1fr)]">
@@ -103,7 +103,7 @@ function updateApiAvailability(state: { hasEntries: boolean; hasPublicApi: boole
                         value="quick-actions"
                         class="col-start-1 row-start-1 min-w-0"
                     >
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <button
                                 v-for="action in quickActions"
                                 :key="action.label"

@@ -34,7 +34,7 @@ watch(
 <template>
     <StandaloneWindowHeader :title="'Logs'" />
 
-    <div class="bg-page flex h-full flex-col overflow-hidden p-4">
+    <div class="bg-page flex h-full flex-col overflow-hidden page-padding">
         <div class="mb-4 flex items-center gap-2 justify-between">
             <h2
                 v-if="!controlsOverlayEnabled"

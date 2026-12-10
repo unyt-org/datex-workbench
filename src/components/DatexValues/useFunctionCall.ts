@@ -1,6 +1,7 @@
 import { computed, inject, nextTick, onScopeDispose, ref, shallowRef, watch, type InjectionKey } from 'vue';
 import { Datex } from '@/lib/runtime';
 import { formatArgumentInput } from './formatArgumentInput';
+import { useI18n } from 'vue-i18n';
 
 export const functionStateRegistryKey: InjectionKey<Set<symbol>> = Symbol('functionStateRegistry');
 
@@ -47,6 +48,7 @@ function parseFunctionSignature(source: string) {
  * Manages editable DATEX function params and call results.
  */
 export function useFunctionCall(options: FunctionCallOptions) {
+    const { t } = useI18n();
     const functionSignature = computed(() =>
         options.isFunction(options.value()) ? parseFunctionSignature(options.source()) : null,
     );
@@ -110,7 +112,7 @@ export function useFunctionCall(options: FunctionCallOptions) {
         argumentInputs.value[index] = source;
         const args = [...callArgs.value];
         try {
-            if (!source.trim()) throw new Error('Enter a DATEX expression');
+            if (!source.trim()) throw new Error(t('datexValue.enterExpression'));
             args[index] = Datex.executeSync(argumentExpressions.value[index]!);
             argumentErrors.value[index] = undefined;
         } catch (error) {

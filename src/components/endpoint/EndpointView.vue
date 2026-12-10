@@ -101,7 +101,7 @@ const tagStyles: Record<EndpointTag, string> = {
 </script>
 
 <template>
-    <div class="bg-page flex h-full flex-col gap-6 overflow-y-auto p-5">
+    <div class="bg-page flex h-full flex-col gap-6 overflow-y-auto page-padding md:p-5">
         <div v-if="endpoint" class="flex flex-col gap-4">
             <!-- Header -->
             <section class="flex flex-col gap-1">

@@ -13,7 +13,9 @@ import datexDark from '@/assets/datex-dark-color-theme.json';
 import datexLight from '@/assets/datex-light-color-theme.json';
 import Button from '../ui/button/Button.vue';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useI18n } from 'vue-i18n';
 
+const { t } = useI18n();
 const props = defineProps<{
     value: unknown,
     name?: string,
@@ -192,7 +194,7 @@ const {
 
 
 <template>
-  <Card class="gap-2 py-4 bg-card/50"
+  <Card class="gap-2 py-4 bg-card/50 text-sm"
     :class="{ 'border-dashed': isDebug }"
     data-datex-value-card>
     <CardHeader
@@ -205,7 +207,7 @@ const {
         <component
           :is="isFunction(value) ? 'button' : 'span'"
           :type="isFunction(value) ? 'button' : undefined"
-          :aria-label="isFunction(value) ? `Call ${name || 'function'}` : undefined"
+          :aria-label="isFunction(value) ? (name ? t('datexValue.callNamed', { name }) : t('datexValue.callFunction')) : undefined"
           class="group flex min-w-0 max-w-full items-center gap-2 text-left"
           :class="{'cursor-pointer': isFunction(value)}"
           @click="isFunction(value) && handleFunctionCall(value)">
@@ -229,7 +231,7 @@ const {
             <button
               v-if="classInstanceProperties.length > 0"
               type="button"
-              :aria-label="methodsExpanded ? 'Collapse methods' : 'Expand methods'"
+              :aria-label="t(methodsExpanded ? 'datexValue.collapseMethods' : 'datexValue.expandMethods')"
               :aria-expanded="methodsExpanded"
               :aria-controls="methodsId"
               class="inline-flex cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
@@ -259,7 +261,7 @@ const {
           <template v-for="(parameter, index) in functionSignature.parameters" :key="index">
             <button
               type="button"
-              :aria-label="`Edit argument ${parameter.name}`"
+              :aria-label="t('datexValue.editArgument', { name: parameter.name })"
               class="cursor-pointer rounded hover:bg-accent"
               @click="editArgument(index)"
             >{{ parameter.leading }}</button>
@@ -268,7 +270,7 @@ const {
               :ref="element => setArgumentElement(index, element)"
               :value="argumentInputs[index] ?? ''"
               :placeholder="parameter.type"
-              :aria-label="`Argument ${parameter.name}`"
+              :aria-label="t('datexValue.argument', { name: parameter.name })"
               :aria-invalid="!!argumentErrors[index]"
               :title="argumentErrors[index]"
               class="inline-block h-[1lh] w-32 max-w-full rounded border border-border bg-background px-1 text-foreground outline-none focus:border-primary aria-invalid:border-rose-500"
@@ -279,7 +281,7 @@ const {
             <button
               v-else
               type="button"
-              :aria-label="`Set argument ${parameter.name}`"
+              :aria-label="t('datexValue.setArgument', { name: parameter.name })"
               :title="argumentErrors[index]"
               class="cursor-pointer rounded underline decoration-dotted decoration-muted-foreground/40 underline-offset-[6px] hover:bg-accent"
               @click="editArgument(index)"
@@ -299,14 +301,14 @@ const {
           <TooltipTrigger as-child>
           <button
             type="button"
-            aria-label="Clear function arguments"
+            :aria-label="t('datexValue.clearArguments')"
             class="ml-2 inline-flex cursor-pointer items-center justify-center align-[-0.125em] text-muted-foreground hover:text-foreground"
             @click.stop="resetArguments"
           >
             <BanIcon class="size-3.5" :stroke-width="3" />
           </button>
           </TooltipTrigger>
-          <TooltipContent>Clear function arguments</TooltipContent>
+          <TooltipContent>{{ t('datexValue.clearArguments') }}</TooltipContent>
           </Tooltip>
         </div>
         <DatexSource v-else :valueString="valueData.value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
@@ -322,10 +324,12 @@ const {
         </template>
       </template>
       <div v-if="currentShownCallResult" class="mt-4 flex flex-col gap-1">
-        <DatexValue v-if="currentShownCallResult.type === 'value'" compact :value="currentShownCallResult.value" class="bg-background/70 border-none" />
+        <KeepAlive>
+          <DatexValue v-if="currentShownCallResult.type === 'value'" :key="currentShownCallResultIndex" compact :value="currentShownCallResult.value" class="bg-background/70 border-none" />
+        </KeepAlive>
 
         <div
-            v-else
+            v-if="currentShownCallResult.type === 'error'"
             class="card mb-0 border-rose-500/20 border-2 bg-rose-500/20 text-rose-500"
         >
             {{
@@ -336,21 +340,21 @@ const {
       <div v-if="callResults.length" class="flex gap-2 mt-1 items-center justify-end text-muted-foreground">
         <!--chrewvon left/right to jump to results-->
         <template v-if="callResults.length > 1">
-          <Button size="sm" variant="ghost" @click="currentShownCallResultIndex = Math.max(currentShownCallResultIndex - 1, 0)">
+          <Button size="sm" variant="ghost" :aria-label="t('datexValue.previousResult')" @click="currentShownCallResultIndex = Math.max(currentShownCallResultIndex - 1, 0)">
             <ChevronLeftIcon class="w-4 h-4" />
           </Button>
           <div>{{ currentShownCallResultIndex + 1 }} / {{ callResults.length }}</div>
-          <Button size="sm" variant="ghost" @click="currentShownCallResultIndex = Math.min(currentShownCallResultIndex + 1, callResults.length - 1)">
+          <Button size="sm" variant="ghost" :aria-label="t('datexValue.nextResult')" @click="currentShownCallResultIndex = Math.min(currentShownCallResultIndex + 1, callResults.length - 1)">
             <ChevronRightIcon class="w-4 h-4" />
           </Button>
         </template>
         <Tooltip>
         <TooltipTrigger as-child>
-        <Button size="sm" variant="ghost" aria-label="Clear function results" @click="resetFunctionResults()">
+        <Button size="sm" variant="ghost" :aria-label="t('datexValue.clearResults')" @click="resetFunctionResults()">
           <BanIcon class="w-4 h-4" />
         </Button>
         </TooltipTrigger>
-        <TooltipContent>Clear function results</TooltipContent>
+        <TooltipContent>{{ t('datexValue.clearResults') }}</TooltipContent>
         </Tooltip>
       </div>
 

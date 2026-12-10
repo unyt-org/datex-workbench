@@ -74,11 +74,11 @@ const controlsOverlayEnabled = useWindowControlsOverlay();
 
 <template>
     <StandaloneWindowHeader :title="t('about.title')" />
-    <div v-if="!controlsOverlayEnabled" class="flex p-4 justify-end">
+    <div v-if="!controlsOverlayEnabled" class="flex page-padding justify-end">
         <EndpointSearch />
     </div>
 
-    <div class="flex flex-col h-full w-full items-center justify-center p-4">
+    <div class="flex flex-col h-full w-full items-center justify-center page-padding">
         <div class="w-full max-w-xl rounded-xl bg-muted/30 p-6 no-drag">
             <h1 class="text-xl font-semibold text-foreground">
                 <EndpointLabel :endpoint="activeEndpoint" variant="colored-name" />

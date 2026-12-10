@@ -152,6 +152,7 @@
 }
 
 @theme {
+    --spacing-page-mobile: calc(var(--spacing) * 3.5);
     --animate-ping-once: ping 1s cubic-bezier(0, 0, 0.2, 1) 1 forwards;
     --animate-ping-once-long: ping 2s cubic-bezier(0, 0, 0.2, 1) 1 forwards;
 }
@@ -190,6 +191,16 @@
 }
 
 @layer components {
+    .page-padding {
+        @apply p-page-mobile md:p-4;
+    }
+    .page-padding-x {
+        @apply px-page-mobile md:px-4;
+    }
+    .page-padding-top {
+        @apply pt-page-mobile md:pt-4;
+    }
+
     /* Text */
     .text-primary {
         @apply text-neutral-900 dark:text-neutral-100;
