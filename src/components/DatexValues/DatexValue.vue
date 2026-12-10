@@ -24,7 +24,9 @@ const datexKeywordColor = computed(() => datexTheme.value.tokenColors.find(tc =>
 
 const valueData = computed(() => {
     const valueString = formatValue(props.value);
-    return separatePrefixesFromValueString(valueString);
+    const { value, prefixes } = separatePrefixesFromValueString(valueString);
+    const normalizedValue = removeFunctionNameFromValueString(value);
+    return { value: normalizedValue, prefixes };
 });
 
 function getCollapsedValue(value: unknown): unknown {
@@ -38,9 +40,23 @@ function isFunction(value: unknown): boolean {
     return typeof value === 'function' && !/^class\s/.test(Function.prototype.toString.call(value)) && !!value.name;
 }
 
-function isClass(value: unknown): boolean {
+function isClass(value: unknown): value is (new (...args: unknown[]) => unknown) {
     value = getCollapsedValue(value);
     return typeof value === 'function' && /^class\s/.test(Function.prototype.toString.call(value));
+}
+
+function isClassInstance(value: unknown): boolean {
+    value = getCollapsedValue(value);
+    return typeof value === 'object' && value !== null && isClass(value.constructor);
+}
+
+function getClassInstanceProperties(value: unknown): [string, unknown][] {
+    value = getCollapsedValue(value);
+    if (!isClassInstance(value)) return [];
+    const prototype = Object.getPrototypeOf(value);
+    return Object.getOwnPropertyNames(prototype).filter(
+        name => name !== 'constructor'
+    ).map(name => [name, prototype[name]]);
 }
 
 function isSharedContainer(value: unknown): value is ReferencedSharedContainer<unknown> | OwnedSharedContainer<unknown> {
@@ -107,6 +123,17 @@ function separatePrefixesFromValueString(valueString: string): {value: string, p
         prefixes
     };
 }
+/**
+ * Removes {NAME} from "function {NAME} (..." or "procedure {NAME} (...",
+ * but only if name prop is set
+ */
+function removeFunctionNameFromValueString(valueString: string): string {
+    if (!props.name) {
+        return valueString;
+    }
+    return valueString.replace(/^(function|procedure)\s+\S+\s*\(/, '$1 (');
+}
+
 
 // @ts-expect-error only temporary, use import in the future
 const DATEX_DOCS = globalThis.DATEX_DOCS;
@@ -121,8 +148,8 @@ function getValueDocs(value: unknown): string|null {
 
 
 <template>
-  <Card class="mb-2 gap-2 py-4"
-    :class="{ 'border-dashed bg-card/50': isDebug }"
+  <Card class="gap-2 py-4 bg-card/50"
+    :class="{ 'border-dashed': isDebug }"
     data-datex-value-card>
     <CardHeader
       class="px-4"
@@ -156,7 +183,18 @@ function getValueDocs(value: unknown): string|null {
             :isDebug="isDebug"
           />
       </div>
-      <DatexSource v-else :valueString="valueData.value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
+      <template v-else>
+        <DatexSource :valueString="valueData.value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
+        <template v-if="isClassInstance(value)">
+          <div class="mt-2">
+            <DatexValue v-for="[key, value] of getClassInstanceProperties(value)" :key="key"
+              :value="value"
+              :name="key"
+              :isDebug="isDebug"
+            />
+          </div>
+        </template>
+      </template>
     </CardContent>
   </Card>
 </template>

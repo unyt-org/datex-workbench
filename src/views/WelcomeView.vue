@@ -117,7 +117,7 @@ function navigate(route: string | null) {
                     <TabsContent
                         force-mount
                         value="api"
-                        class="col-start-1 row-start-1 min-w-0 text-sm text-muted-foreground data-[state=inactive]:invisible"
+                        class="col-start-1 row-start-1 min-w-0 text-sm text-muted-foreground data-[state=inactive]:invisible flex flex-col gap-3"
                     >
                         <DatexValue v-for="item in apiItems"
                             :key="item.key"
