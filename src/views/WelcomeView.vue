@@ -29,7 +29,7 @@ function updateApiAvailability(state: { hasEntries: boolean; hasPublicApi: boole
 
 <template>
     <main class="flex min-h-full w-full shrink-0 items-start justify-center bg-background page-padding pt-6 md:items-center md:p-8">
-        <div class="flex w-full max-w-xl flex-col items-center justify-center gap-12">
+        <div class="flex w-full max-w-xl flex-col items-center justify-center gap-12 md:max-w-2xl">
             <div class="flex flex-col items-center gap-2 text-center">
                 <div class="flex items-center gap-3">
                     <IconLogo />
@@ -55,7 +55,7 @@ function updateApiAvailability(state: { hasEntries: boolean; hasPublicApi: boole
             </div>
 
             <EndpointSearch fullWidth />
-            <TabsRoot v-model="selectedTab" class="w-full min-w-0 max-w-xl">
+            <TabsRoot v-model="selectedTab" class="w-full min-w-0">
                 <div class="mb-4 flex items-center justify-between gap-3">
                     <TabsList class="flex items-center gap-3" :aria-label="t('welcome.sections')">
                         <TabsTrigger

@@ -13,6 +13,17 @@ type FunctionCallOptions = {
     methodParentInstance: () => unknown;
 };
 
+type ArgumentSnapshot = {
+    inputs: string[];
+    values: unknown[];
+    errors: (string | undefined)[];
+};
+
+type FunctionCallResult = ArgumentSnapshot & (
+    | { type: 'value'; value: unknown }
+    | { type: 'error'; error: unknown }
+);
+
 /**
  * Extracts basic named parameters from the DATEX function signature,
  * omits self parameter
@@ -61,7 +72,7 @@ export function useFunctionCall(options: FunctionCallOptions) {
     const argumentErrors = ref<(string | undefined)[]>([]);
     const editingArguments = ref<boolean[]>([]);
     const argumentElements: (HTMLInputElement | undefined)[] = [];
-    const callResults = shallowRef<({ type: 'value', value: unknown } | { type: 'error', error: unknown })[]>([]);
+    const callResults = shallowRef<FunctionCallResult[]>([]);
     const currentShownCallResultIndex = ref(-1);
     const currentShownCallResult = computed(() => callResults.value[currentShownCallResultIndex.value]);
     const isCallingFunction = ref(false);
@@ -135,19 +146,33 @@ export function useFunctionCall(options: FunctionCallOptions) {
         const parent = options.methodParentInstance();
         if (parent) func = func.bind(parent);
 
+        const argumentsSnapshot: ArgumentSnapshot = {
+            inputs: [...argumentInputs.value],
+            values: [...callArgs.value],
+            errors: [...argumentErrors.value],
+        };
         isCallingFunction.value = true;
         try {
-            const result = await func(...callArgs.value);
+            const result = await func(...argumentsSnapshot.values);
             console.log('Function call result:', result);
-            callResults.value = [...callResults.value, { type: 'value', value: result }];
+            callResults.value = [...callResults.value, { type: 'value', value: result, ...argumentsSnapshot }];
         } catch (error) {
             console.error('Function call error:', error);
-            callResults.value = [...callResults.value, { type: 'error', error }];
+            callResults.value = [...callResults.value, { type: 'error', error, ...argumentsSnapshot }];
         }
         if (currentShownCallResultIndex.value === callResults.value.length - 2) {
             currentShownCallResultIndex.value = callResults.value.length - 1;
         }
         isCallingFunction.value = false;
+    }
+
+    function showCallResult(index: number) {
+        const result = callResults.value[index];
+        if (!result || index === currentShownCallResultIndex.value) return;
+        currentShownCallResultIndex.value = index;
+        argumentInputs.value = [...result.inputs];
+        callArgs.value = [...result.values];
+        argumentErrors.value = [...result.errors];
     }
 
     function resetFunctionResults() {
@@ -171,6 +196,7 @@ export function useFunctionCall(options: FunctionCallOptions) {
         callResults,
         currentShownCallResultIndex,
         currentShownCallResult,
+        showCallResult,
         isCallingFunction,
         handleFunctionCall,
         resetFunctionResults,

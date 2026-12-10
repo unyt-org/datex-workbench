@@ -179,6 +179,7 @@ const {
     callResults,
     currentShownCallResultIndex,
     currentShownCallResult,
+    showCallResult,
     isCallingFunction,
     handleFunctionCall,
     resetFunctionResults,
@@ -324,6 +325,25 @@ const {
         </template>
       </template>
       <div v-if="currentShownCallResult" class="mt-4 flex flex-col gap-1">
+        <div v-if="callResults.length" class="flex gap-2 items-center justify-end text-muted-foreground">
+          <template v-if="callResults.length > 1">
+            <Button size="sm" variant="ghost" :aria-label="t('datexValue.previousResult')" @click="showCallResult(currentShownCallResultIndex - 1)">
+              <ChevronLeftIcon class="w-4 h-4" />
+            </Button>
+            <div>{{ currentShownCallResultIndex + 1 }} / {{ callResults.length }}</div>
+            <Button size="sm" variant="ghost" :aria-label="t('datexValue.nextResult')" @click="showCallResult(currentShownCallResultIndex + 1)">
+              <ChevronRightIcon class="w-4 h-4" />
+            </Button>
+          </template>
+          <Tooltip>
+          <TooltipTrigger as-child>
+          <Button size="sm" variant="ghost" :aria-label="t('datexValue.clearResults')" @click="resetFunctionResults()">
+            <BanIcon class="w-4 h-4" />
+          </Button>
+          </TooltipTrigger>
+          <TooltipContent>{{ t('datexValue.clearResults') }}</TooltipContent>
+          </Tooltip>
+        </div>
         <KeepAlive>
           <DatexValue v-if="currentShownCallResult.type === 'value' && currentShownCallResult.value !== undefined" :key="currentShownCallResultIndex" compact :value="currentShownCallResult.value" class="bg-background/70 border-none" />
           <div v-else-if="currentShownCallResult.type === 'value' && currentShownCallResult.value === undefined" :key="currentShownCallResultIndex + '-undefined'" compact :value="currentShownCallResult.value" class="px-4 py-3 bg-background/70 border-none rounded-lg text-muted-foreground">
@@ -340,27 +360,6 @@ const {
         }}
         </div>
       </div>
-      <div v-if="callResults.length" class="flex gap-2 mt-1 items-center justify-end text-muted-foreground">
-        <!--chrewvon left/right to jump to results-->
-        <template v-if="callResults.length > 1">
-          <Button size="sm" variant="ghost" :aria-label="t('datexValue.previousResult')" @click="currentShownCallResultIndex = Math.max(currentShownCallResultIndex - 1, 0)">
-            <ChevronLeftIcon class="w-4 h-4" />
-          </Button>
-          <div>{{ currentShownCallResultIndex + 1 }} / {{ callResults.length }}</div>
-          <Button size="sm" variant="ghost" :aria-label="t('datexValue.nextResult')" @click="currentShownCallResultIndex = Math.min(currentShownCallResultIndex + 1, callResults.length - 1)">
-            <ChevronRightIcon class="w-4 h-4" />
-          </Button>
-        </template>
-        <Tooltip>
-        <TooltipTrigger as-child>
-        <Button size="sm" variant="ghost" :aria-label="t('datexValue.clearResults')" @click="resetFunctionResults()">
-          <BanIcon class="w-4 h-4" />
-        </Button>
-        </TooltipTrigger>
-        <TooltipContent>{{ t('datexValue.clearResults') }}</TooltipContent>
-        </Tooltip>
-      </div>
-
     </CardContent>
   </Card>
 </template>
