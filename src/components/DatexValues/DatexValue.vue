@@ -4,13 +4,15 @@ import DatexSource from './DatexSource.vue';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/shared-container';
 import { PackageLiveIcon } from '../custom-icons/package-live.ts';
-import { BanIcon, ChevronLeftIcon, ChevronRightIcon, Loader2, NewspaperIcon, PackageIcon, PlayIcon } from '@lucide/vue';
+import { BanIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, Loader2, NewspaperIcon, PackageIcon, PlayIcon } from '@lucide/vue';
 import type { LucideIcon } from '@lucide/vue';
-import { computed, ref, shallowRef } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { formatValue } from '@/lib/format-utils.ts';
+import { useFunctionCall } from './useFunctionCall';
 import datexDark from '@/assets/datex-dark-color-theme.json';
 import datexLight from '@/assets/datex-light-color-theme.json';
 import Button from '../ui/button/Button.vue';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const props = defineProps<{
     value: unknown,
@@ -61,6 +63,10 @@ function getClassInstanceProperties(value: unknown): [string, unknown][] {
         name => name !== 'constructor'
     ).map(name => [name, prototype[name]]);
 }
+
+const classInstanceProperties = computed(() => getClassInstanceProperties(props.value));
+const methodsExpanded = ref(true);
+const methodsId = useId();
 
 function isSharedContainer(value: unknown): value is ReferencedSharedContainer<unknown> | OwnedSharedContainer<unknown> {
     return value instanceof ReferencedSharedContainer || value instanceof OwnedSharedContainer;
@@ -138,7 +144,7 @@ function removeFunctionNameFromValueString(valueString: string): string {
 }
 
 function showValueHeader(value: unknown): boolean {
-    if (props.compact && !(isFunction(value) || isSharedContainer(value) || isClass(value))) {
+    if (props.compact && !(isFunction(value) || isSharedContainer(value) || isClass(value) || classInstanceProperties.value.length > 0)) {
         return false;
     }
     return true;
@@ -156,43 +162,31 @@ function getValueDocs(value: unknown): string|null {
 }
 
 
-const callArgs = ref<unknown[]>([]);
-const callResults = shallowRef<({type: 'value', value: unknown}|{type: 'error', error: unknown})[]>([]);
-const currentShownCallResultIndex = ref<number>(-1);
-const currentShownCallResult = computed(() => callResults.value[currentShownCallResultIndex.value]);
-const isCallingFunction = ref(false);
-
-async function handleFunctionCall(fn: unknown) {
-    if (!isFunction(fn)) {
-        throw new Error('Value is not a function');
-    }
-    let func = getCollapsedValue(fn) as (...args: unknown[]) => unknown;
-    if (props.methodParentInstance) {
-        func = func.bind(props.methodParentInstance);
-    }
-
-    isCallingFunction.value = true;
-    callArgs.value = props.name == "create" ? ["todo remove"] : [];
-    try {
-      const res = await func(...callArgs.value);
-      console.log('Function call result:', res);
-      callResults.value = [...callResults.value, {type: 'value', value: res}];
-    }
-    catch (error) {
-        console.error('Function call error:', error);
-        callResults.value = [...callResults.value, {type: 'error', error}];
-    }
-
-    if (currentShownCallResultIndex.value == callResults.value.length - 2) {
-      currentShownCallResultIndex.value = callResults.value.length - 1;
-    }
-    isCallingFunction.value = false;
-}
-
-function resetFunctionResults() {
-    callResults.value = [];
-    currentShownCallResultIndex.value = -1;
-}
+const {
+    functionSignature,
+    argumentInputs,
+    hasArgumentInputs,
+    resetArguments,
+    argumentExpressions,
+    argumentErrors,
+    editingArguments,
+    setArgumentElement,
+    editArgument,
+    finishEditingArgument,
+    updateArgument,
+    callResults,
+    currentShownCallResultIndex,
+    currentShownCallResult,
+    isCallingFunction,
+    handleFunctionCall,
+    resetFunctionResults,
+} = useFunctionCall({
+    value: () => props.value,
+    source: () => valueData.value.value,
+    isFunction,
+    collapseValue: getCollapsedValue,
+    methodParentInstance: () => props.methodParentInstance,
+});
 
 </script>
 
@@ -208,7 +202,13 @@ function resetFunctionResults() {
       :draggable="isSharedContainer(value)"
       @dragstart="handleDragStart">
       <CardTitle class="min-w-0 text-sm leading-tight flex flex-wrap justify-between items-center gap-2">
-        <span class="group flex min-w-0 max-w-full items-center gap-2" :class="{'cursor-pointer': isFunction(value)}" @click="isFunction(value) && handleFunctionCall(value)">
+        <component
+          :is="isFunction(value) ? 'button' : 'span'"
+          :type="isFunction(value) ? 'button' : undefined"
+          :aria-label="isFunction(value) ? `Call ${name || 'function'}` : undefined"
+          class="group flex min-w-0 max-w-full items-center gap-2 text-left"
+          :class="{'cursor-pointer': isFunction(value)}"
+          @click="isFunction(value) && handleFunctionCall(value)">
           <component
             :is="getValueIcon(value)"
             class="inline-block size-5 shrink-0"
@@ -219,13 +219,24 @@ function resetFunctionResults() {
             {{ name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '') }}
           </span>
           <Loader2 v-if="isCallingFunction" class="inline-block h-4 w-4 shrink-0 animate-spin opacity-75" />
-        </span>
+        </component>
         <div class="flex items-center gap-2">
             <span v-for="prefix in valueData.prefixes" :key="prefix"
                 class="rounded px-1.5 py-0.5 text-xs font-medium bg-blue-400/10"
                 :style="{ color: datexKeywordColor }">
               {{ prefix }}
             </span>
+            <button
+              v-if="classInstanceProperties.length > 0"
+              type="button"
+              :aria-label="methodsExpanded ? 'Collapse methods' : 'Expand methods'"
+              :aria-expanded="methodsExpanded"
+              :aria-controls="methodsId"
+              class="inline-flex cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+              @click.stop="methodsExpanded = !methodsExpanded"
+            >
+              <component :is="methodsExpanded ? ChevronDownIcon : ChevronRightIcon" class="size-4" />
+            </button>
         </div>
       </CardTitle>
     </CardHeader>
@@ -243,10 +254,65 @@ function resetFunctionResults() {
           />
       </div>
       <template v-else>
-        <DatexSource :valueString="valueData.value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
-        <template v-if="isClassInstance(value)">
-          <div class="mt-2 flex flex-col gap-2">
-            <DatexValue v-for="[key, val] of getClassInstanceProperties(value)" :key="key"
+        <div v-if="functionSignature" class="font-mono whitespace-pre-wrap">
+          <DatexSource :valueString="functionSignature.prefix" class="inline [&_pre]:inline [&_pre]:whitespace-pre-wrap" />
+          <template v-for="(parameter, index) in functionSignature.parameters" :key="index">
+            <button
+              type="button"
+              :aria-label="`Edit argument ${parameter.name}`"
+              class="cursor-pointer rounded hover:bg-accent"
+              @click="editArgument(index)"
+            >{{ parameter.leading }}</button>
+            <input
+              v-if="editingArguments[index]"
+              :ref="element => setArgumentElement(index, element)"
+              :value="argumentInputs[index] ?? ''"
+              :placeholder="parameter.type"
+              :aria-label="`Argument ${parameter.name}`"
+              :aria-invalid="!!argumentErrors[index]"
+              :title="argumentErrors[index]"
+              class="inline-block w-32 max-w-full rounded border border-border bg-background px-1 text-foreground outline-none focus:border-primary aria-invalid:border-rose-500"
+              @input="updateArgument(index, $event)"
+              @blur="finishEditingArgument(index)"
+              @keydown.enter.prevent="finishEditingArgument(index)"
+            />
+            <button
+              v-else
+              type="button"
+              :aria-label="`Set argument ${parameter.name}`"
+              :title="argumentErrors[index]"
+              class="cursor-pointer rounded underline decoration-dotted decoration-muted-foreground/40 underline-offset-[6px] hover:bg-accent"
+              @click="editArgument(index)"
+            >
+              <DatexSource
+                v-if="argumentInputs[index]?.trim()"
+                :key="argumentExpressions[index]"
+                :valueString="argumentExpressions[index]"
+                class="inline [&_pre]:inline [&_pre]:whitespace-pre-wrap"
+              />
+              <template v-else>{{ parameter.type }}</template>
+            </button>
+            <span>{{ parameter.trailing }}{{ index < functionSignature.parameters.length - 1 ? ',' : '' }}</span>
+          </template>
+          <DatexSource :valueString="functionSignature.suffix" class="inline [&_pre]:inline [&_pre]:whitespace-pre-wrap" />
+          <Tooltip v-if="hasArgumentInputs">
+          <TooltipTrigger as-child>
+          <button
+            type="button"
+            aria-label="Clear function arguments"
+            class="ml-2 inline-flex cursor-pointer items-center justify-center align-[-0.125em] text-muted-foreground hover:text-foreground"
+            @click.stop="resetArguments"
+          >
+            <BanIcon class="size-3.5" :stroke-width="3" />
+          </button>
+          </TooltipTrigger>
+          <TooltipContent>Clear function arguments</TooltipContent>
+          </Tooltip>
+        </div>
+        <DatexSource v-else :valueString="valueData.value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
+        <template v-if="classInstanceProperties.length > 0">
+          <div v-show="methodsExpanded" :id="methodsId" class="mt-2 flex flex-col gap-2">
+            <DatexValue v-for="[key, val] of classInstanceProperties" :key="key"
               :value="val"
               :name="key"
               :isDebug="isDebug"
@@ -278,9 +344,14 @@ function resetFunctionResults() {
             <ChevronRightIcon class="w-4 h-4" />
           </Button>
         </template>
-        <Button size="sm" variant="ghost" @click="resetFunctionResults()">
+        <Tooltip>
+        <TooltipTrigger as-child>
+        <Button size="sm" variant="ghost" aria-label="Clear function results" @click="resetFunctionResults()">
           <BanIcon class="w-4 h-4" />
         </Button>
+        </TooltipTrigger>
+        <TooltipContent>Clear function results</TooltipContent>
+        </Tooltip>
       </div>
 
     </CardContent>

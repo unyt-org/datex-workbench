@@ -25,6 +25,6 @@ const highlighter = await useShikiHighlighter();
 
 function highlightDatexText(content: string | null) {
     if (content == null) return '';
-    return highlighter.codeToHtml(content, { lang: 'datex', theme: theme.value });
+    return highlighter.codeToHtml(content, { lang: 'datex', theme: theme.value, tabindex: false });
 }
 </script>
