@@ -25,8 +25,7 @@ type FunctionCallResult = ArgumentSnapshot & (
 );
 
 /**
- * Extracts basic named parameters from the DATEX function signature,
- * omits self parameter
+ * Extracts basic named parameters from the DATEX function signature.
  *  */
 function parseFunctionSignature(source: string) {
     const match = /^(?:function|procedure)\s+(?:[^\s(]+\s*)?\(([^()[\]{}]*)\)/.exec(source);
@@ -42,14 +41,10 @@ function parseFunctionSignature(source: string) {
     });
     if (parameters.some(parameter => parameter === null)) return null;
     const editableParameters = parameters.filter(parameter => parameter !== null);
-    if (editableParameters[0]?.name === 'self') {
-        editableParameters.shift();
-        if (editableParameters[0]) {
-            editableParameters[0].leading = editableParameters[0].leading.trimStart();
-        }
-    }
+    const self = editableParameters[0]?.name === 'self' ? editableParameters.shift() : undefined;
     return {
-        prefix: source.slice(0, source.indexOf('(') + 1),
+        prefix: source.slice(0, source.indexOf('(') + 1) +
+            (self ? self.leading + self.type + self.trailing + (editableParameters.length ? ',' : '') : ''),
         parameters: editableParameters,
         suffix: source.slice(match[0].length - 1),
     };
