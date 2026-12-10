@@ -67,7 +67,7 @@ function navigate(route: string | null) {
 </script>
 
 <template>
-    <main class="flex h-full w-full items-center justify-center bg-background p-8">
+    <main class="flex min-h-full w-full shrink-0 items-center justify-center bg-background p-8">
         <div class="flex w-full max-w-xl flex-col items-center justify-center gap-12">
             <!-- Header -->
             <div class="flex flex-col items-center gap-2 text-center">

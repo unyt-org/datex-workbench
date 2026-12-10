@@ -6,7 +6,7 @@ import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/sha
 import { PackageLiveIcon } from '../custom-icons/package-live.ts';
 import { BanIcon, ChevronLeftIcon, ChevronRightIcon, Loader2, NewspaperIcon, PackageIcon, PlayIcon } from '@lucide/vue';
 import type { LucideIcon } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { formatValue } from '@/lib/format-utils.ts';
 import datexDark from '@/assets/datex-dark-color-theme.json';
 import datexLight from '@/assets/datex-light-color-theme.json';
@@ -137,8 +137,11 @@ function removeFunctionNameFromValueString(valueString: string): string {
     return valueString.replace(/^(function|procedure)\s+\S+\s*\(/, '$1 (');
 }
 
-function showValueHeader(): boolean {
-    return !props.compact;
+function showValueHeader(value: unknown): boolean {
+    if (props.compact && !(isFunction(value) || isSharedContainer(value) || isClass(value))) {
+        return false;
+    }
+    return true;
 }
 
 
@@ -154,8 +157,9 @@ function getValueDocs(value: unknown): string|null {
 
 
 const callArgs = ref<unknown[]>([]);
-const callResults = ref<({type: 'value', value: unknown}|{type: 'error', error: unknown})[]>([]);
+const callResults = shallowRef<({type: 'value', value: unknown}|{type: 'error', error: unknown})[]>([]);
 const currentShownCallResultIndex = ref<number>(-1);
+const currentShownCallResult = computed(() => callResults.value[currentShownCallResultIndex.value]);
 const isCallingFunction = ref(false);
 
 async function handleFunctionCall(fn: unknown) {
@@ -168,15 +172,15 @@ async function handleFunctionCall(fn: unknown) {
     }
 
     isCallingFunction.value = true;
-    callArgs.value = ["todo remove"]
+    callArgs.value = props.name == "create" ? ["todo remove"] : [];
     try {
       const res = await func(...callArgs.value);
       console.log('Function call result:', res);
-      callResults.value.push({type: 'value', value: res});
+      callResults.value = [...callResults.value, {type: 'value', value: res}];
     }
     catch (error) {
         console.error('Function call error:', error);
-        callResults.value.push({type: 'error', error});
+        callResults.value = [...callResults.value, {type: 'error', error}];
     }
 
     if (currentShownCallResultIndex.value == callResults.value.length - 2) {
@@ -195,35 +199,37 @@ function resetFunctionResults() {
 
 <template>
   <Card class="gap-2 py-4 bg-card/50"
-    :class="{ 'border-dashed': isDebug, 'p-3': compact }"
+    :class="{ 'border-dashed': isDebug }"
     data-datex-value-card>
     <CardHeader
-      v-if="showValueHeader()"
-      class="px-4"
+      v-if="showValueHeader(value)"
+      class="min-w-0 px-4"
       :class="{ 'cursor-grab active:cursor-grabbing': isSharedContainer(value) }"
       :draggable="isSharedContainer(value)"
       @dragstart="handleDragStart">
-      <CardTitle class="break-all text-sm leading-tight flex justify-between items-center gap-2">
-        <span class="group flex items-center gap-2" :class="{'cursor-pointer': isFunction(value)}" @click="isFunction(value) && handleFunctionCall(value)">
+      <CardTitle class="min-w-0 text-sm leading-tight flex flex-wrap justify-between items-center gap-2">
+        <span class="group flex min-w-0 max-w-full items-center gap-2" :class="{'cursor-pointer': isFunction(value)}" @click="isFunction(value) && handleFunctionCall(value)">
           <component
             :is="getValueIcon(value)"
-            class="inline-block size-5"
+            class="inline-block size-5 shrink-0"
             :style="{ color: getValueIconColor(value) }"
             :class="{'group-hover:fill-current/50 group-active:fill-current': isFunction(value)}"
              />
-          {{ name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '') }}
-          <Loader2 v-if="isCallingFunction" class="inline-block h-4 w-4 animate-spin opacity-75" />
+          <span class="truncate" :title="name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '')">
+            {{ name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '') }}
+          </span>
+          <Loader2 v-if="isCallingFunction" class="inline-block h-4 w-4 shrink-0 animate-spin opacity-75" />
         </span>
         <div class="flex items-center gap-2">
             <span v-for="prefix in valueData.prefixes" :key="prefix"
-                class="rounded px-1.5 py-0.5 text-xs font-medium bg-background/50"
+                class="rounded px-1.5 py-0.5 text-xs font-medium bg-blue-400/10"
                 :style="{ color: datexKeywordColor }">
               {{ prefix }}
             </span>
         </div>
       </CardTitle>
     </CardHeader>
-    <CardContent class="min-w-0 overflow-x-auto px-4" :class="{ 'px-2': compact }">
+    <CardContent class="min-w-0 overflow-x-auto px-4">
       <div class="text-muted-foreground mb-2"
         v-if="getValueDocs(value)">
         {{ getValueDocs(value) }}
@@ -249,15 +255,15 @@ function resetFunctionResults() {
           </div>
         </template>
       </template>
-      <div v-if="callResults.length > 0 && callResults.length > currentShownCallResultIndex" class="mt-4 flex flex-col gap-1">
-        <DatexValue v-if="callResults[currentShownCallResultIndex].type === 'value'" compact :value="callResults[currentShownCallResultIndex].value" class="bg-background/70 border-none" />
+      <div v-if="currentShownCallResult" class="mt-4 flex flex-col gap-1">
+        <DatexValue v-if="currentShownCallResult.type === 'value'" compact :value="currentShownCallResult.value" class="bg-background/70 border-none" />
 
         <div
             v-else
             class="card mb-0 border-rose-500/20 border-2 bg-rose-500/20 text-rose-500"
         >
             {{
-          callResults[currentShownCallResultIndex].type === 'error' ? callResults[currentShownCallResultIndex].error : ''
+          currentShownCallResult.error
         }}
         </div>
       </div>
