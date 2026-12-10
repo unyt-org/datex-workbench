@@ -4,17 +4,20 @@ import DatexSource from './DatexSource.vue';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/shared-container';
 import { PackageLiveIcon } from '../custom-icons/package-live.ts';
-import { NewspaperIcon, PackageIcon, PlayIcon } from '@lucide/vue';
+import { BanIcon, ChevronLeftIcon, ChevronRightIcon, Loader2, NewspaperIcon, PackageIcon, PlayIcon } from '@lucide/vue';
 import type { LucideIcon } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { formatValue } from '@/lib/format-utils.ts';
 import datexDark from '@/assets/datex-dark-color-theme.json';
 import datexLight from '@/assets/datex-light-color-theme.json';
+import Button from '../ui/button/Button.vue';
 
 const props = defineProps<{
     value: unknown,
     name?: string,
+    compact?: boolean,
     isDebug?: boolean // TODO: get isDebug directly from the value
+    methodParentInstance?: unknown
 }>();
 
 const datexTheme = computed(() => {
@@ -40,7 +43,7 @@ function isFunction(value: unknown): boolean {
     return typeof value === 'function' && !/^class\s/.test(Function.prototype.toString.call(value)) && !!value.name;
 }
 
-function isClass(value: unknown): value is (new (...args: unknown[]) => unknown) {
+function isClass(value: unknown): boolean {
     value = getCollapsedValue(value);
     return typeof value === 'function' && /^class\s/.test(Function.prototype.toString.call(value));
 }
@@ -93,7 +96,7 @@ function getValueIcon(value: unknown): LucideIcon {
 }
 
 function getValueIconColor(value: unknown): string | undefined {
-    if (isSharedContainer(value))
+    if (isSharedContainer(value) || !!props.methodParentInstance)
         return datexKeywordColor.value;
     return undefined;
 }
@@ -134,6 +137,10 @@ function removeFunctionNameFromValueString(valueString: string): string {
     return valueString.replace(/^(function|procedure)\s+\S+\s*\(/, '$1 (');
 }
 
+function showValueHeader(): boolean {
+    return !props.compact;
+}
+
 
 // @ts-expect-error only temporary, use import in the future
 const DATEX_DOCS = globalThis.DATEX_DOCS;
@@ -144,22 +151,68 @@ function getValueDocs(value: unknown): string|null {
       return (value as unknown as {[DATEX_DOCS]: string})[DATEX_DOCS];
   return null;
 }
+
+
+const callArgs = ref<unknown[]>([]);
+const callResults = ref<({type: 'value', value: unknown}|{type: 'error', error: unknown})[]>([]);
+const currentShownCallResultIndex = ref<number>(-1);
+const isCallingFunction = ref(false);
+
+async function handleFunctionCall(fn: unknown) {
+    if (!isFunction(fn)) {
+        throw new Error('Value is not a function');
+    }
+    let func = getCollapsedValue(fn) as (...args: unknown[]) => unknown;
+    if (props.methodParentInstance) {
+        func = func.bind(props.methodParentInstance);
+    }
+
+    isCallingFunction.value = true;
+    callArgs.value = ["todo remove"]
+    try {
+      const res = await func(...callArgs.value);
+      console.log('Function call result:', res);
+      callResults.value.push({type: 'value', value: res});
+    }
+    catch (error) {
+        console.error('Function call error:', error);
+        callResults.value.push({type: 'error', error});
+    }
+
+    if (currentShownCallResultIndex.value == callResults.value.length - 2) {
+      currentShownCallResultIndex.value = callResults.value.length - 1;
+    }
+    isCallingFunction.value = false;
+}
+
+function resetFunctionResults() {
+    callResults.value = [];
+    currentShownCallResultIndex.value = -1;
+}
+
 </script>
 
 
 <template>
   <Card class="gap-2 py-4 bg-card/50"
-    :class="{ 'border-dashed': isDebug }"
+    :class="{ 'border-dashed': isDebug, 'p-3': compact }"
     data-datex-value-card>
     <CardHeader
+      v-if="showValueHeader()"
       class="px-4"
       :class="{ 'cursor-grab active:cursor-grabbing': isSharedContainer(value) }"
       :draggable="isSharedContainer(value)"
       @dragstart="handleDragStart">
       <CardTitle class="break-all text-sm leading-tight flex justify-between items-center gap-2">
-        <span class="flex items-center gap-2">
-          <component :is="getValueIcon(value)" class="inline-block size-5" :style="{ color: getValueIconColor(value) }" />
+        <span class="group flex items-center gap-2" :class="{'cursor-pointer': isFunction(value)}" @click="isFunction(value) && handleFunctionCall(value)">
+          <component
+            :is="getValueIcon(value)"
+            class="inline-block size-5"
+            :style="{ color: getValueIconColor(value) }"
+            :class="{'group-hover:fill-current/50 group-active:fill-current': isFunction(value)}"
+             />
           {{ name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '') }}
+          <Loader2 v-if="isCallingFunction" class="inline-block h-4 w-4 animate-spin opacity-75" />
         </span>
         <div class="flex items-center gap-2">
             <span v-for="prefix in valueData.prefixes" :key="prefix"
@@ -170,7 +223,7 @@ function getValueDocs(value: unknown): string|null {
         </div>
       </CardTitle>
     </CardHeader>
-    <CardContent class="min-w-0 overflow-x-auto px-4">
+    <CardContent class="min-w-0 overflow-x-auto px-4" :class="{ 'px-2': compact }">
       <div class="text-muted-foreground mb-2"
         v-if="getValueDocs(value)">
         {{ getValueDocs(value) }}
@@ -186,15 +239,44 @@ function getValueDocs(value: unknown): string|null {
       <template v-else>
         <DatexSource :valueString="valueData.value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
         <template v-if="isClassInstance(value)">
-          <div class="mt-2">
-            <DatexValue v-for="[key, value] of getClassInstanceProperties(value)" :key="key"
-              :value="value"
+          <div class="mt-2 flex flex-col gap-2">
+            <DatexValue v-for="[key, val] of getClassInstanceProperties(value)" :key="key"
+              :value="val"
               :name="key"
               :isDebug="isDebug"
+              :methodParentInstance="value"
             />
           </div>
         </template>
       </template>
+      <div v-if="callResults.length > 0 && callResults.length > currentShownCallResultIndex" class="mt-4 flex flex-col gap-1">
+        <DatexValue v-if="callResults[currentShownCallResultIndex].type === 'value'" compact :value="callResults[currentShownCallResultIndex].value" class="bg-background/70 border-none" />
+
+        <div
+            v-else
+            class="card mb-0 border-rose-500/20 border-2 bg-rose-500/20 text-rose-500"
+        >
+            {{
+          callResults[currentShownCallResultIndex].type === 'error' ? callResults[currentShownCallResultIndex].error : ''
+        }}
+        </div>
+      </div>
+      <div v-if="callResults.length" class="flex gap-2 mt-1 items-center justify-end text-muted-foreground">
+        <!--chrewvon left/right to jump to results-->
+        <template v-if="callResults.length > 1">
+          <Button size="sm" variant="ghost" @click="currentShownCallResultIndex = Math.max(currentShownCallResultIndex - 1, 0)">
+            <ChevronLeftIcon class="w-4 h-4" />
+          </Button>
+          <div>{{ currentShownCallResultIndex + 1 }} / {{ callResults.length }}</div>
+          <Button size="sm" variant="ghost" @click="currentShownCallResultIndex = Math.min(currentShownCallResultIndex + 1, callResults.length - 1)">
+            <ChevronRightIcon class="w-4 h-4" />
+          </Button>
+        </template>
+        <Button size="sm" variant="ghost" @click="resetFunctionResults()">
+          <BanIcon class="w-4 h-4" />
+        </Button>
+      </div>
+
     </CardContent>
   </Card>
 </template>
