@@ -9,7 +9,7 @@ export function formatArgumentInput(input: string, type: string): string {
     }
 
     const integerType = /^integer\/([ui](?:8|16|32|64|128))$/.exec(type.trim());
-    if (integerType && /^[+-]?\d+$/.test(input.trim())) {
+    if (integerType && /^[+-]?(?:\d+|0[xX][\da-fA-F]+)$/.test(input.trim())) {
         return `${input.trim()}_${integerType[1]}`;
     }
 
