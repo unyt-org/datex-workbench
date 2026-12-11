@@ -15,6 +15,21 @@
         "repl": "REPL",
         "memoryDesc": "कैश और मेमोरी में साझा मानों को देखें और जांचें"
     },
+    "datexValue": {
+        "callNamed": "{name} को कॉल करें",
+        "callFunction": "फ़ंक्शन को कॉल करें",
+        "collapseMethods": "मेथड संक्षिप्त करें",
+        "expandMethods": "मेथड विस्तार करें",
+        "editArgument": "आर्गुमेंट {name} संपादित करें",
+        "argument": "आर्गुमेंट {name}",
+        "setArgument": "आर्गुमेंट {name} सेट करें",
+        "clearArguments": "फ़ंक्शन आर्गुमेंट हटाएं",
+        "clearResults": "फ़ंक्शन परिणाम हटाएं",
+        "previousResult": "पिछला परिणाम",
+        "nextResult": "अगला परिणाम",
+        "resetAll": "सभी फ़ंक्शन आर्गुमेंट और परिणाम रीसेट करें",
+        "enterExpression": "DATEX एक्सप्रेशन दर्ज करें"
+    },
     "common": {
         "loading": "लोड हो रहा है...",
         "save": "सहेजें",
@@ -46,7 +61,9 @@
         "system": "सिस्टम"
     },
     "nav": {
-        "welcome": "स्वागत है",
+        "menu": "नेविगेशन मेनू",
+        "menuDescription": "वर्कबेंच के किसी अनुभाग पर जाएं।",
+        "welcome": "अवलोकन",
         "logs": "लॉग्स",
         "block": "ब्लॉक",
         "networkInspector": "नेटवर्क",
@@ -63,6 +80,9 @@
     "block": {
         "openFile": "फ़ाइल खोलें",
         "saveBin": ".dxb सहेजें",
+        "copyHex": "ब्लॉक को हेक्स के रूप में कॉपी करें",
+        "copiedHex": "ब्लॉक हेक्स के रूप में कॉपी किया गया",
+        "failedToCopyHex": "ब्लॉक को हेक्स के रूप में कॉपी नहीं किया जा सका",
         "dropHint": "एक .dxb फ़ाइल यहाँ छोड़ें या \"फ़ाइल खोलें\" क्लिक करें",
         "dropOverlay": ".dxb फ़ाइल यहाँ छोड़ें",
         "loadExample": "उदाहरण ब्लॉक लोड करें",
@@ -72,6 +92,9 @@
         "failedToLoadExample": "उदाहरण ब्लॉक लोड करने में विफल"
     },
     "disassembler": {
+        "copyHex": "निर्देश को हेक्स के रूप में कॉपी करें",
+        "copiedHex": "निर्देश हेक्स के रूप में कॉपी किया गया",
+        "failedToCopyHex": "निर्देश को हेक्स के रूप में कॉपी नहीं किया जा सका",
         "disassembler": "डिसअसेंबलर",
         "decompiler": "डीकंपाइलर",
         "tree": "ट्री",

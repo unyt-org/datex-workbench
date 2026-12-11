@@ -11,13 +11,26 @@ import { useDiscoveredEndpoints } from './use-discovered-endpoints.ts';
 
 export function useEndpointSearch(): {
     groupedEndpoints: ComputedRef<
-        { label: string; endpoints: { endpoint: Endpoint }[]; editable: boolean }[]
+        {
+            label: string;
+            endpoints: { endpoint: Endpoint }[];
+            editable: boolean;
+            allowDiscoveredRemoval: boolean;
+        }[]
     >;
     selectedEndpoint: Ref<{ endpoint: Endpoint | null }>;
     search: Ref<string>;
     searchEndpoint: ComputedRef<Endpoint | null>;
+    isDiscoveredEndpoint: (endpoint: Endpoint) => boolean;
 } {
     const discovered = useDiscoveredEndpoints();
+    const discoveredIds = computed(
+        () => new Set(Array.from(discovered.value, (e) => e.toString())),
+    );
+
+    function isDiscoveredEndpoint(endpoint: Endpoint): boolean {
+        return discoveredIds.value.has(endpoint.toString());
+    }
 
     const groupedEndpoints = computed(() => {
         const endpoints = [
@@ -27,6 +40,7 @@ export function useEndpointSearch(): {
                     endpoint,
                 })),
                 editable: true,
+                allowDiscoveredRemoval: true,
             },
             {
                 label: 'Recent Endpoints',
@@ -34,6 +48,7 @@ export function useEndpointSearch(): {
                     endpoint,
                 })),
                 editable: true,
+                allowDiscoveredRemoval: false,
             },
         ];
 
@@ -42,15 +57,16 @@ export function useEndpointSearch(): {
         }));
         // remove any discovered endpoints that are already listed in active or recent endpoints
         const existingEndpoints = new Set(
-            endpoints.flatMap((group) => group.endpoints.map((e) => e.endpoint)),
+            endpoints.flatMap((group) => group.endpoints.map((e) => e.endpoint.toString())),
         );
         const filteredDiscoveredEndpoints = discoveredEndpoints.filter(
-            (e) => !existingEndpoints.has(e.endpoint),
+            (e) => !existingEndpoints.has(e.endpoint.toString()),
         );
         endpoints.push({
             label: 'Discovered Endpoints',
             endpoints: filteredDiscoveredEndpoints,
             editable: false,
+            allowDiscoveredRemoval: false,
         });
 
         return endpoints;
@@ -91,5 +107,6 @@ export function useEndpointSearch(): {
         selectedEndpoint,
         search,
         searchEndpoint,
+        isDiscoveredEndpoint,
     };
 }

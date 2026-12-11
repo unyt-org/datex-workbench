@@ -1,7 +1,8 @@
 import { Endpoint } from '@unyt/datex/lib';
-import { computed, shallowReactive, shallowRef } from 'vue';
+import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
 import { Datex } from '../runtime.ts';
 import type { Inspector } from '@unyt/datex';
+import { useEndpointConnectionStatus } from '../composables/use-endpoint-connection-status.ts';
 
 /**
  * A map of connected inspector instances keyed by their corresponding endpoints.
@@ -16,8 +17,20 @@ export const activeEndpoint = shallowRef<Endpoint | null>(null);
 export const activeInspector = computed(
     () => connectedInspectorInstances.get(activeEndpoint.value!) ?? null,
 );
-// @ts-expect-error used for debugging
-globalThis.activeInspector = activeInspector;
+
+const inspectorConnections = new Map<
+    Endpoint,
+    { promise: Promise<boolean>; state: { cancelled: boolean } }
+>();
+
+effectScope(true).run(() => {
+    const { isConnected, pollCount } = useEndpointConnectionStatus(activeEndpoint);
+    watch([activeEndpoint, isConnected, pollCount], ([endpoint, connected]) => {
+        if (endpoint && connected && !connectedInspectorInstances.has(endpoint)) {
+            connectInspector(endpoint, false);
+        }
+    });
+});
 
 restoreInspectorEndpoints();
 
@@ -53,29 +66,67 @@ async function restoreInspectorEndpoints() {
     );
 }
 
+/**
+ * Connects to the inspector for the given endpoint.
+ * If setActive is true, sets the endpoint as active upon successful connection.
+ * @param endpoint
+ * @param setActive
+ * @returns
+ */
 export async function connectInspector(
     endpoint: Endpoint | string,
     setActive = true,
 ): Promise<boolean> {
     const endpointObj = typeof endpoint === 'string' ? Endpoint.get(endpoint) : endpoint;
+    let connection = inspectorConnections.get(endpointObj);
+    if (!connection) {
+        const state = { cancelled: false };
+        connection = { promise: createInspector(endpointObj, state), state };
+        const currentConnection = connection;
+        inspectorConnections.set(endpointObj, connection);
+        void connection.promise.finally(() => {
+            if (inspectorConnections.get(endpointObj) === currentConnection) {
+                inspectorConnections.delete(endpointObj);
+            }
+        });
+    }
+
+    const connected = await connection.promise;
+    if (connection.state.cancelled) return false;
+    if (connected && setActive) {
+        await setActiveEndpoint(endpointObj, false);
+    }
+    return connected;
+}
+
+/**
+ * Creates an inspector for the given endpoint and updates the connected and available inspector maps.
+ * Returns true if the inspector could be created, false otherwise.
+ * @param endpoint
+ * @returns
+ */
+async function createInspector(
+    endpoint: Endpoint,
+    connection: { cancelled: boolean },
+): Promise<boolean> {
     try {
-        const inspector = await Datex.createInspector(endpointObj, endpoint.toString());
-        connectedInspectorInstances.set(endpointObj, inspector);
-        if (setActive) {
-            setActiveEndpoint(endpointObj);
+        const inspector = await Datex.createInspector(endpoint, endpoint.toString());
+        if (connection.cancelled) {
+            return false;
         }
-        availableInspectorEndpoints.delete(endpointObj);
+        connectedInspectorInstances.set(endpoint, inspector);
+        availableInspectorEndpoints.delete(endpoint);
         storeInspectorEndpoints();
         return true;
     } catch (error) {
-        console.error('Failed to create inspector for endpoint', endpointObj.toString(), error);
+        console.error('Failed to create inspector for endpoint', endpoint.toString(), error);
         return false;
     }
 }
 
 /**
- * Tries to set the active endpoint.
- * If the endpoint is has no connected inspector, it will attempt to connect it first. Returns true if successful, false otherwise.
+ * Sets the active endpoint and attempts to connect its inspector if needed.
+ * An unavailable endpoint remains selected and is retried when it is reachable.
  * @param endpoint
  * @returns
  */
@@ -88,13 +139,22 @@ export async function setActiveEndpoint(
 
     // ensure the endpoint inspector is connected and in the connectedInspectorInstances map
     if (!connectedInspectorInstances.has(endpoint) && connectInspectorIfNeeded) {
-        await connectInspector(endpoint);
+        return await connectInspector(endpoint, false);
     }
     return true;
 }
 
 export function removeEndpoint(endpoint: Endpoint | string) {
     const endpointObj = typeof endpoint === 'string' ? Endpoint.get(endpoint) : endpoint;
+    if (
+        endpointObj.toString() === '@@local' ||
+        activeEndpoint.value?.toString() === endpointObj.toString()
+    ) {
+        return;
+    }
+    const connection = inspectorConnections.get(endpointObj);
+    if (connection) connection.state.cancelled = true;
+    inspectorConnections.delete(endpointObj);
     connectedInspectorInstances.delete(endpointObj);
     availableInspectorEndpoints.delete(endpointObj);
     storeInspectorEndpoints();

@@ -62,7 +62,7 @@
             "name": "constant.language.datex"
         },
         "keywords": {
-            "match": "\\b(const|let|shared|mut|function|if|else|return|print)\\b",
+            "match": "\\b(const|let|shared|mut|function|procedure|yeets|if|else|return|print)\\b",
             "name": "keyword.control.datex"
         },
         "numbers": {

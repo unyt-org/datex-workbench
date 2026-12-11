@@ -15,6 +15,21 @@
         "repl": "REPL",
         "memoryDesc": "View and inspect shared values in cache and memory"
     },
+    "datexValue": {
+        "callNamed": "Call {name}",
+        "callFunction": "Call function",
+        "collapseMethods": "Collapse methods",
+        "expandMethods": "Expand methods",
+        "editArgument": "Edit argument {name}",
+        "argument": "Argument {name}",
+        "setArgument": "Set argument {name}",
+        "clearArguments": "Clear function arguments",
+        "clearResults": "Clear function results",
+        "previousResult": "Previous result",
+        "nextResult": "Next result",
+        "resetAll": "Reset all function arguments and results",
+        "enterExpression": "Enter a DATEX expression"
+    },
     "common": {
         "loading": "Loading...",
         "save": "Save",
@@ -46,7 +61,9 @@
         "system": "System"
     },
     "nav": {
-        "welcome": "Welcome",
+        "menu": "Navigation menu",
+        "menuDescription": "Navigate to a section of the workbench.",
+        "welcome": "Overview",
         "logs": "Logs",
         "block": "Block Viewer",
         "networkInspector": "Network Inspector",
@@ -63,6 +80,9 @@
     "block": {
         "openFile": "Open File",
         "saveBin": "Save .dxb",
+        "copyHex": "Copy block as hex",
+        "copiedHex": "Block copied as hex",
+        "failedToCopyHex": "Failed to copy block as hex",
         "dropHint": "Drop a .dxb file here or click \"Open File\"",
         "dropOverlay": "Drop .dxb file here",
         "loadExample": "Load example block",
@@ -72,6 +92,9 @@
         "failedToLoadExample": "Failed to load example block"
     },
     "disassembler": {
+        "copyHex": "Copy instruction as hex",
+        "copiedHex": "Instruction copied as hex",
+        "failedToCopyHex": "Failed to copy instruction as hex",
         "disassembler": "INSTRUCTIONS",
         "decompiler": "DECOMPILED CODE",
         "tree": "Tree",

@@ -8,6 +8,7 @@ import type { InstructionTree, Span } from '@unyt/datex/runtime';
 const props = withDefaults(
     defineProps<{
         node: InstructionTree;
+        dxb: Uint8Array;
         showNested: boolean;
         depth?: number;
         isLast?: boolean;
@@ -67,7 +68,7 @@ function focusSpan(span: Span | null) {
     <!-- ── Expandable node ── -->
     <div class="root" v-if="hasExpandableContent" :style="isInnerScope && bgStyle">
         <div
-            class="tree-row cursor-pointer"
+            class="tree-row group/instruction cursor-pointer"
             @click="toggle"
             @mouseenter="focusSpan(parts.span)"
             @mouseleave="focusSpan(null)"
@@ -98,7 +99,7 @@ function focusSpan(span: Span | null) {
 
             <!-- Horizontal connector -->
             <span v-if="true" class="tree-hline" :class="{ expanded: isOpen }" />
-            <InstructionLabel :name="parts.name" :meta="parts.meta" />
+            <InstructionLabel :name="parts.name" :meta="parts.meta" :dxb="dxb" :span="parts.span" />
         </div>
 
         <!-- Children (collapsible) -->
@@ -106,6 +107,7 @@ function focusSpan(span: Span | null) {
             <InstructionTreeNode
                 v-if="innerNode"
                 :node="innerNode"
+                :dxb="dxb"
                 :show-nested="showNested"
                 :depth="depth"
                 :prefix-parts="[...prefixParts, isLast]"
@@ -118,6 +120,7 @@ function focusSpan(span: Span | null) {
                 v-for="(child, i) in children"
                 :key="i"
                 :node="child"
+                :dxb="dxb"
                 :show-nested="showNested"
                 :depth="isInnerScope ? depth + 2 : depth + 1"
                 :strip-parents-before-index="stripParentsBeforeIndex"
@@ -130,7 +133,12 @@ function focusSpan(span: Span | null) {
     </div>
 
     <!-- ── Leaf node ── -->
-    <div v-else class="tree-row" @mouseenter="focusSpan(parts.span)" @mouseleave="focusSpan(null)">
+    <div
+        v-else
+        class="tree-row group/instruction"
+        @mouseenter="focusSpan(parts.span)"
+        @mouseleave="focusSpan(null)"
+    >
         <span
             v-for="(isParentLast, idx) in prefixParts"
             :key="idx"
@@ -142,7 +150,7 @@ function focusSpan(span: Span | null) {
             class="tree-junction leaf"
             :class="{ 'is-last': isLast, 'is-root': depth === 0 || isInnerScope }"
         />
-        <InstructionLabel :name="parts.name" :meta="parts.meta" />
+        <InstructionLabel :name="parts.name" :meta="parts.meta" :dxb="dxb" :span="parts.span" />
     </div>
 </template>
 

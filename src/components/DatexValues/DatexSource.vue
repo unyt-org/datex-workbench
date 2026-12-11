@@ -12,14 +12,19 @@ const mode = useColorMode();
 const theme = computed(() => (mode.value === 'dark' ? 'DATEX Dark' : 'DATEX Light'));
 
 const props = defineProps<{
-    value: unknown;
+    value?: unknown;
+    valueString?: string;
 }>();
 
-const currentValue = ref(formatValue(props.value));
+if (!props.valueString && props.value == null) {
+    throw new Error('Either value or valueString must be provided');
+}
+
+const currentValue = ref(props.valueString ?? formatValue(props.value));
 const highlighter = await useShikiHighlighter();
 
 function highlightDatexText(content: string | null) {
     if (content == null) return '';
-    return highlighter.codeToHtml(content, { lang: 'datex', theme: theme.value });
+    return highlighter.codeToHtml(content, { lang: 'datex', theme: theme.value, tabindex: false });
 }
 </script>

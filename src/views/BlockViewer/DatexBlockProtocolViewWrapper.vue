@@ -6,6 +6,7 @@ import DatexBlockProtocolView from './DatexBlockProtocolView.vue';
 import { Upload, Download, FileWarning } from '@lucide/vue';
 import { parseStructure } from '@unyt/speck';
 import { dxbDefinition } from './settings';
+import CopyBlockButton from '@/components/BlockViewer/CopyBlockButton.vue';
 
 const { t } = useI18n();
 
@@ -93,7 +94,7 @@ async function loadExample() {
         <!-- Top bar — only when a block is loaded -->
         <div
             v-if="blockData || parseError"
-            class="flex items-center gap-2 border-b border-border px-4 py-2"
+            class="flex items-center gap-2 border-b border-border page-padding-x py-2"
         >
             <label
                 class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-mono text-foreground hover:bg-muted transition"
@@ -111,6 +112,8 @@ async function loadExample() {
                 <Download class="size-3.5" />
                 {{ t('block.saveBin') }}
             </button>
+
+            <CopyBlockButton v-if="blockData" :blockData="blockData" />
 
             <span v-if="fileName" class="ml-2 text-xs text-muted-foreground font-mono truncate">
                 {{ fileName }}

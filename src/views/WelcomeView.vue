@@ -1,69 +1,35 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
-import IconLogo from '@/components/icons/IconLogo.vue';
 import { useI18n } from 'vue-i18n';
-import { sidebarItems } from '@/lib/sidebar-items';
+import IconLogo from '@/components/icons/IconLogo.vue';
 import EndpointSearch from '@/components/Endpoints/EndpointSearch.vue';
+import EndpointApi from '@/components/Endpoints/EndpointApi.vue';
+import { ref, useTemplateRef } from 'vue';
+import { useRouter } from 'vue-router';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
-import { activeEndpoint } from '@/lib/inspector/mod';
-import { ref, shallowRef, watch } from 'vue';
-import { Datex } from '@/lib/runtime';
-import DatexSource from '@/components/DatexSource.vue';
-import Card from '@/components/ui/card/Card.vue';
-import CardContent from '@/components/ui/card/CardContent.vue';
-import CardHeader from '@/components/ui/card/CardHeader.vue';
-import CardTitle from '@/components/ui/card/CardTitle.vue';
-import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/shared-container';
+import { BanIcon } from '@lucide/vue';
+import { sidebarItems } from '@/lib/sidebar-items';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const { t } = useI18n();
 const router = useRouter();
-
 const selectedTab = ref<'api' | 'quick-actions'>('quick-actions');
-const quickActionItems = ['repl', 'networkInspector']; // , 'memory', 'about'];
-
+const hasApiEntries = ref(false);
+const hasApiState = ref(false);
+const api = useTemplateRef('api');
+const quickActionItems = ['repl', 'networkInspector'];
 const quickActions = sidebarItems
     .filter((item) => quickActionItems.includes(item.key))
     .sort((a, b) => quickActionItems.indexOf(a.key) - quickActionItems.indexOf(b.key));
 
-type ApiItem = {
-    key: string;
-    value: unknown;
-};
-
-const apiItems = shallowRef<ApiItem[]>([]);
-watch(
-    () => activeEndpoint.value,
-    async (endpoint) => {
-        if (endpoint) {
-            const publicEndpointEntries = await Datex.execute<Map<string, unknown>>(
-                endpoint.toString() + '->entries()',
-            );
-            const publicEndpointKeyValues = publicEndpointEntries.entries().toArray();
-            apiItems.value = publicEndpointKeyValues
-                .map(([key, value]) => ({ key, value }))
-                .sort((a, b) => Number(a.key === 'inspector') - Number(b.key === 'inspector'));
-            const hasApi = apiItems.value.filter((item) => item.key !== 'inspector').length > 0;
-            selectedTab.value = hasApi ? 'api' : 'quick-actions';
-        }
-    },
-    { immediate: true },
-);
-
-function navigate(route: string | null) {
-    if (route) router.push(route);
-}
-
-function isFunction(value: unknown): boolean {
-    if (value instanceof ReferencedSharedContainer || value instanceof OwnedSharedContainer)
-        value = value.value;
-    return typeof value === 'function' && !!value.name;
+function updateApiAvailability(state: { hasEntries: boolean; hasPublicApi: boolean }) {
+    hasApiEntries.value = state.hasEntries;
+    selectedTab.value = state.hasPublicApi ? 'api' : 'quick-actions';
 }
 </script>
 
 <template>
-    <main class="flex h-full w-full items-center justify-center bg-background p-8">
-        <div class="flex w-full max-w-xl flex-col items-center justify-center gap-12">
-            <!-- Header -->
+    <main class="flex min-h-full w-full shrink-0 items-start justify-center bg-background page-padding pt-6 md:items-center md:p-8">
+        <div class="flex w-full max-w-xl flex-col items-center justify-center gap-12 md:max-w-2xl">
             <div class="flex flex-col items-center gap-2 text-center">
                 <div class="flex items-center gap-3">
                     <IconLogo />
@@ -88,90 +54,62 @@ function isFunction(value: unknown): boolean {
                 </i18n-t>
             </div>
 
-            <!-- Endpoint search -->
             <EndpointSearch fullWidth />
-
-            <TabsRoot v-model="selectedTab" class="w-full min-w-0 max-w-xl">
-                <TabsList class="mb-4 flex items-center gap-3" :aria-label="t('welcome.sections')">
-                    <TabsTrigger
-                        v-if="apiItems.length > 0"
-                        value="api"
-                        class="text-xs font-semibold uppercase tracking-wide cursor-pointer text-gray-500 hover:text-gray-400 data-[state=active]:text-foreground"
-                    >
-                        {{ t('welcome.api') }}
-                    </TabsTrigger>
-                    <TabsTrigger
-                        value="quick-actions"
-                        class="text-xs font-semibold uppercase tracking-wide cursor-pointer text-gray-500 hover:text-gray-400 data-[state=active]:text-foreground"
-                    >
-                        {{ t('welcome.quickActions') }}
-                    </TabsTrigger>
-                </TabsList>
+            <TabsRoot v-model="selectedTab" class="w-full min-w-0">
+                <div class="mb-4 flex items-center justify-between gap-3">
+                    <TabsList class="flex items-center gap-3" :aria-label="t('welcome.sections')">
+                        <TabsTrigger
+                            v-if="hasApiEntries"
+                            value="api"
+                            class="text-xs font-semibold uppercase tracking-wide cursor-pointer text-gray-500 hover:text-gray-400 data-[state=active]:text-foreground"
+                            >{{ t('welcome.api') }}</TabsTrigger
+                        >
+                        <TabsTrigger
+                            value="quick-actions"
+                            class="text-xs font-semibold uppercase tracking-wide cursor-pointer text-gray-500 hover:text-gray-400 data-[state=active]:text-foreground"
+                            >{{ t('welcome.quickActions') }}</TabsTrigger
+                        >
+                    </TabsList>
+                    <Tooltip v-if="selectedTab === 'api' && hasApiState">
+                        <TooltipTrigger as-child>
+                            <button
+                                type="button"
+                                :aria-label="t('datexValue.resetAll')"
+                                class="inline-flex cursor-pointer items-center justify-center pr-2 text-muted-foreground hover:text-foreground"
+                                @click="api?.reset()"
+                            >
+                                <BanIcon class="size-3.5" :stroke-width="3" />
+                            </button>
+                        </TooltipTrigger>
+                        <TooltipContent>{{ t('datexValue.resetAll') }}</TooltipContent>
+                    </Tooltip>
+                </div>
                 <div class="grid grid-cols-[minmax(0,1fr)]">
                     <TabsContent
+                        v-show="selectedTab === 'api'"
                         force-mount
                         value="api"
-                        class="col-start-1 row-start-1 min-w-0 text-sm text-muted-foreground data-[state=inactive]:invisible"
+                        class="col-start-1 row-start-1 min-w-0"
                     >
-                        <Card
-                            v-for="item in apiItems"
-                            :key="item.key"
-                            class="mb-2 gap-2 py-4"
-                            :class="{ 'border-dashed bg-card/50': item.key === 'inspector' }"
-                        >
-                            <CardHeader class="px-4">
-                                <CardTitle class="break-all text-sm leading-tight">
-                                    {{ item.key }}
-                                    {{ item.key === 'inspector' ? ' ' : '' }}
-                                    <span
-                                        v-if="item.key === 'inspector'"
-                                        class="ml-2 rounded bg-foreground/80 px-1.5 py-0.5 text-xs font-medium text-background"
-                                        >debug</span
-                                    >
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent class="min-w-0 overflow-x-auto px-4">
-                                <div v-if="item.value instanceof Map">
-                                    <Card
-                                        class="mb-2 gap-2 py-4"
-                                        :class="{
-                                            'border-dashed bg-card/50': item.key === 'inspector',
-                                        }"
-                                    >
-                                        <CardContent class="min-w-0 overflow-x-auto px-4">
-                                            <div v-for="[key, value] of item.value" :key="key">
-                                                <strong v-if="!isFunction(value)"
-                                                    >{{ key }}:</strong
-                                                >
-                                                <DatexSource
-                                                    :value="value"
-                                                    class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
-                                                />
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </div>
-                                <DatexSource
-                                    v-else
-                                    :value="item.value"
-                                    class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap"
-                                />
-                            </CardContent>
-                        </Card>
+                        <EndpointApi
+                            ref="api"
+                            @availability="updateApiAvailability"
+                            @state-change="hasApiState = $event"
+                        />
                     </TabsContent>
                     <TabsContent
+                        v-show="selectedTab === 'quick-actions'"
                         force-mount
                         value="quick-actions"
-                        class="col-start-1 row-start-1 min-w-0 data-[state=inactive]:invisible"
+                        class="col-start-1 row-start-1 min-w-0"
                     >
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <button
                                 v-for="action in quickActions"
                                 :key="action.label"
                                 class="group flex flex-col gap-2 rounded-lg border border-border bg-card p-4 text-left transition-all hover:border-primary/50 hover:bg-accent cursor-pointer"
-                                @click="navigate(action.path)"
+                                @click="action.path && router.push(action.path)"
                             >
-                                <!-- Icon -->
                                 <div class="flex items-center justify-between">
                                     <div
                                         class="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary"
@@ -189,8 +127,6 @@ function isFunction(value: unknown): boolean {
                                         <polyline points="12 5 19 12 12 19" />
                                     </svg>
                                 </div>
-
-                                <!-- Text -->
                                 <div>
                                     <p class="font-medium text-foreground">{{ t(action.label) }}</p>
                                     <p class="text-sm text-muted-foreground">

@@ -77,7 +77,7 @@ const hasInspectorSession = computed(() => connectedInspectorInstances.has(props
         </span>
         <span v-if="!endpoint" class="relative flex select-none"> ... </span>
 
-        <span>
+        <span class="min-w-0 break-all">
             <span class="select-all" :class="variant == 'colored-name' ? textColor : ''">{{
                 endpoint?.toString()
             }}</span>
