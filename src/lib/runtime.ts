@@ -21,7 +21,6 @@ const defaultConfig: RuntimeConfig = {
             priority: tagged('Priority', 1),
         },
     ],
-    env: null,
     vault_location: 'session_storage',
 };
 
