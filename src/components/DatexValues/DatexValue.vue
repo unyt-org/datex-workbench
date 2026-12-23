@@ -14,6 +14,7 @@ import datexLight from '@/assets/datex-light-color-theme.json';
 import Button from '../ui/button/Button.vue';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useI18n } from 'vue-i18n';
+import { Tagged } from '@unyt/datex/lib';
 
 const { t } = useI18n();
 const props = defineProps<{
@@ -59,7 +60,7 @@ function isClassInstance(value: unknown): boolean {
 
 function getClassInstanceProperties(value: unknown): [string, unknown][] {
     value = getCollapsedValue(value);
-    if (!isClassInstance(value)) return [];
+    if (!isClassInstance(value) || (value as object).constructor === Tagged) return [];
     const prototype = Object.getPrototypeOf(value);
     return Object.getOwnPropertyNames(prototype).filter(
         name => name !== 'constructor'
