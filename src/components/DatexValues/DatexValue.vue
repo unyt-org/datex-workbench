@@ -216,7 +216,7 @@ const {
             :is="getValueIcon(value)"
             class="inline-block size-5 shrink-0"
             :style="{ color: getValueIconColor(value) }"
-            :class="{'group-hover:fill-current/50 group-active:fill-current': isFunction(value)}"
+            :class="{'group-hover:fill-current/50 group-active:fill-current': isFunction(value), 'fill-current!': isCallingFunction}"
              />
           <span class="truncate" :title="name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '')">
             {{ name || (isSharedContainer(value) ? `$${value.pointerAddress}` : '') }}

@@ -20,6 +20,13 @@ const defaultConfig: RuntimeConfig = {
             },
             priority: tagged('Priority', 1),
         },
+        // {
+        //     type: 'http-client',
+        //     config: {
+        //         url: "http://localhost:8044",
+        //     },
+        //     priority: tagged('Priority', 1),
+        // },
     ],
     vault_location: 'session_storage',
 };
