@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue';
-import { useShikiHighlighter } from '../../composable/useShikiHighlighter';
+import { useShikiHighlighter } from '@/composable/useShikiHighlighter';
 import { useColorMode } from '@vueuse/core';
 
 const mode = useColorMode();
