@@ -6,7 +6,7 @@ import { OwnedSharedContainer, ReferencedSharedContainer } from '@unyt/datex/sha
 import { PackageLiveIcon } from '../custom-icons/package-live.ts';
 import { BanIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, Loader2, NewspaperIcon, PackageIcon, PlayIcon } from '@lucide/vue';
 import type { LucideIcon } from '@lucide/vue';
-import { computed, ref, useId } from 'vue';
+import { computed, effect, ref, shallowRef, useId, watch } from 'vue';
 import { formatValue } from '@/lib/format-utils.ts';
 import { useFunctionCall } from './useFunctionCall';
 import datexDark from '@/assets/datex-dark-color-theme.json';
@@ -15,6 +15,7 @@ import Button from '../ui/button/Button.vue';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useI18n } from 'vue-i18n';
 import { Tagged } from '@unyt/datex/lib';
+import { Datex } from '@/lib/runtime.ts';
 
 const { t } = useI18n();
 const props = defineProps<{
@@ -30,11 +31,35 @@ const datexTheme = computed(() => {
 });
 const datexKeywordColor = computed(() => datexTheme.value.tokenColors.find(tc => tc.name == "Keyword")?.settings.foreground);
 
+const version = shallowRef(0);
+
+const address = computed(() =>
+  Datex.dif.getPointerAddressForValue(props.value as any)
+);
+
+watch(
+  address,
+  (addr, _oldAddr, onCleanup) => {
+    if (!addr) return;
+
+    try {
+      const observerId = Datex.dif.observePointer(addr, () => {
+        version.value++;
+      });
+      onCleanup(() => Datex.dif.unobservePointer(addr, observerId));
+    } catch {
+      // temporary solution: probably immutable, nothing to observe
+    }
+  },
+  { immediate: true }
+);
+
 const valueData = computed(() => {
-    const valueString = formatValue(props.value);
-    const { value, prefixes } = separatePrefixesFromValueString(valueString);
-    const normalizedValue = removeFunctionNameFromValueString(value);
-    return { value: normalizedValue, prefixes };
+  void version.value;
+
+  const valueString = formatValue(props.value);
+  const { value, prefixes } = separatePrefixesFromValueString(valueString);
+  return { value: removeFunctionNameFromValueString(value), prefixes };
 });
 
 function getCollapsedValue(value: unknown): unknown {
@@ -58,16 +83,21 @@ function isClassInstance(value: unknown): boolean {
     return typeof value === 'object' && value !== null && isClass(value.constructor);
 }
 
-function getClassInstanceProperties(value: unknown): [string, unknown][] {
+function getClassInstanceMethods(value: unknown): [string, unknown][] {
     value = getCollapsedValue(value);
     if (!isClassInstance(value) || (value as object).constructor === Tagged) return [];
     const prototype = Object.getPrototypeOf(value);
-    return Object.getOwnPropertyNames(prototype).filter(
-        name => name !== 'constructor'
-    ).map(name => [name, prototype[name]]);
+    return Object.entries(Object.getOwnPropertyDescriptors(prototype)).filter(
+        ([name, descriptor]) => {
+          if (name === 'constructor') return false;
+          // skip getters/setters
+          if (descriptor.get || descriptor.set) return false;
+          return true;
+        }
+    ).map(([name]) => [name, prototype[name]]);
 }
 
-const classInstanceProperties = computed(() => getClassInstanceProperties(props.value));
+const classInstanceMethods = computed(() => getClassInstanceMethods(props.value));
 const methodsExpanded = ref(true);
 const methodsId = useId();
 
@@ -147,7 +177,7 @@ function removeFunctionNameFromValueString(valueString: string): string {
 }
 
 function showValueHeader(value: unknown): boolean {
-    if (props.compact && !(isFunction(value) || isSharedContainer(value) || isClass(value) || classInstanceProperties.value.length > 0)) {
+    if (props.compact && !(isFunction(value) || isSharedContainer(value) || isClass(value) || classInstanceMethods.value.length > 0)) {
         return false;
     }
     return true;
@@ -231,7 +261,7 @@ const {
               {{ prefix }}
             </span>
             <button
-              v-if="classInstanceProperties.length > 0"
+              v-if="classInstanceMethods.length > 0"
               type="button"
               :aria-label="t(methodsExpanded ? 'datexValue.collapseMethods' : 'datexValue.expandMethods')"
               :aria-expanded="methodsExpanded"
@@ -314,9 +344,9 @@ const {
           </Tooltip>
         </div>
         <DatexSource v-else :valueString="valueData.value" class="whitespace-pre-wrap [&_pre]:whitespace-pre-wrap" />
-        <template v-if="classInstanceProperties.length > 0">
+        <template v-if="classInstanceMethods.length > 0">
           <div v-show="methodsExpanded" :id="methodsId" class="mt-2 flex flex-col gap-2">
-            <DatexValue v-for="[key, val] of classInstanceProperties" :key="key"
+            <DatexValue v-for="[key, val] of classInstanceMethods" :key="key"
               :value="val"
               :name="key"
               :isDebug="isDebug"
